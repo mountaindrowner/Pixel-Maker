@@ -1,4 +1,5 @@
-// Post stack (spec §7.5): AO → depth of field → bloom → ACES tone mapping → vignette → grain/flare/letterbox.
+// Post stack (spec §7.5): AO → depth of field → bloom → ACES tone mapping → vignette → flare/letterbox.
+// Film grain is off by request (uniform kept at 0 so it can be brought back).
 import * as THREE from 'three';
 import { EffectComposer, RenderPass, EffectPass, DepthOfFieldEffect, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, Effect, BlendFunction, ChromaticAberrationEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
@@ -20,7 +21,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
 
 export class FinishEffect extends Effect {
   constructor() {
-    super('FinishEffect', FINISH, { blendFunction: BlendFunction.SET, uniforms: new Map<string, THREE.Uniform>([['bar', new THREE.Uniform(0)], ['flare', new THREE.Uniform(0)], ['seed', new THREE.Uniform(0)], ['grain', new THREE.Uniform(0.035)]]) });
+    super('FinishEffect', FINISH, { blendFunction: BlendFunction.SET, uniforms: new Map<string, THREE.Uniform>([['bar', new THREE.Uniform(0)], ['flare', new THREE.Uniform(0)], ['seed', new THREE.Uniform(0)], ['grain', new THREE.Uniform(0)]]) });
   }
   set(bar: number, flare: number, seed: number) { this.uniforms.get('bar')!.value = bar; this.uniforms.get('flare')!.value = flare; this.uniforms.get('seed')!.value = seed % 997; }
 }
