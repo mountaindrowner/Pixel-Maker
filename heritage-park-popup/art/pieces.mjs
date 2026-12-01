@@ -594,7 +594,7 @@ function holly(x, cx, cy, s, flip = 1) {
 }
 export function banner() {
   const W = 580, H = 122, p = new Piece('banner', W, H, 71), a = p.a;
-  const L0 = 62, R0 = 518, cx = 290, topAt = (x) => 38 - 16 * (1 - ((x - cx) / (R0 - cx)) ** 2), BH = 58;
+  const L0 = 62, R0 = 518, cx = 290, topAt = (x) => 38 - 16 * (1 - ((x - cx) / (R0 - cx)) ** 2), BH = 64;
   // base: a pine garland along the bottom (the hinge strip, fully opaque)
   const rr = rng(73);
   rect(a, 0, 108, W, 14, '#174F35');
@@ -624,8 +624,13 @@ export function banner() {
   strokePath(a, rule(5), gg, 1.4); strokePath(a, rule(BH - 5), gg, 1.4);
   // lettering - "Christmas" (Cinzel Decorative 700, gold gradient, 3 u outline) and "at Heritage Park"
   const gold = (x) => linGrad(x, 0, -30, 0, 4, [[0, '#FFF3C4'], [0.45, '#E4B85A'], [0.55, '#B98431'], [1, '#F4D98D']]);
-  curveText(a, 'Christmas', [120, 64], [cx, 22], [460, 64], `700 36px ${FT}`, gold, '#4A0610', 3, 0.5);
-  curveText(a, 'at Heritage Park', [160, 86], [cx, 54], [420, 86], `italic 600 22px ${FI}`, '#FBECC4', null, 0, 0.6);
+  // each line runs on a baseline parallel to the ribbon (a parabola = an exact quadratic Bézier),
+  // sized to fit inside the gold rules with clear margins
+  const along = (x0, x1, off) => { const e0 = topAt(x0) + off, e1 = topAt(x1) + off, mid = topAt(cx) + off; return [[x0, e0], [cx, 2 * mid - (e0 + e1) / 2], [x1, e1]]; };
+  const fit = (text, px, maxW, track) => { a.font = `700 ${px}px ${FT}`; const w = a.measureText(text).width + track * (text.length - 1); return Math.min(px, px * maxW / w); };
+  const fsT = fit('Christmas', 30, 290, 0.6);
+  const t1 = along(130, 450, 34); curveText(a, 'Christmas', t1[0], t1[1], t1[2], `700 ${fsT.toFixed(2)}px ${FT}`, gold, '#4A0610', 2.4, 0.6);
+  const t2 = along(180, 400, 54); curveText(a, 'at Heritage Park', t2[0], t2[1], t2[2], `italic 600 17px ${FI}`, '#FBECC4', null, 0, 0.5);
   // holly sprigs at both ends
   holly(a, L0 + 16, topAt(L0) + 20, 0.95, 1);
   holly(a, R0 - 16, topAt(R0) + 20, 0.95, -1);
