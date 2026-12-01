@@ -1,7 +1,7 @@
 # Christmas at Heritage Park: candlelit pop-up book
 
 A 24-second cinematic piece. A crimson cloth-bound book on a walnut table opens by candlelight, and its pages lift a paper Heritage Park:
-The Crossroads sanctuary, the octagonal gazebo and the tree, café lights on the iron fence, the Hot Cocoa and Tamales huts, families at the
+The Crossroads sanctuary, the octagonal gazebo and the tree, café lights on the iron fence, the Hot Cocoa and Christmas Market huts, families at the
 café tables, and the title ribbon. It runs as an interactive web page and exports frame-exactly to MP4 for Sunday screens.
 
 This is the production rebuild of `reference/reference-prototype.html` to the spec in `christmas-heritage-park-popup-spec.md`.
@@ -48,7 +48,7 @@ npm run assets   # art/*.mjs → art/masters/*.png (4 px per design unit) → pu
 | Wax `transmission .15` | Translucency faked with an emissive gradient near the flame, and wax casts no shadow | Transmission needs a second scene pass, which doubles render cost. Without the no-shadow trick, the pillar's own shadow cone would black out the table around each candle. |
 | KTX2 / UASTC | WebP (full + half-res sets) | No KTX tooling in this environment. WebP already fits the budgets. Swap in `toktx` output later if you like. |
 | `normalBias 0.02` | `0.00025` | The spec value is in world metres. At this scale (1 u = 0.5 mm), 2 cm would detach every shadow. |
-| Steeple chapel, red-domed gazebo | The Crossroads sanctuary (gable, cross, rose and arched windows, terracotta portico, side wings) and the real octagonal brown-shingle gazebo on red pavers. The iron fence with café lights and the round café tables come from the event photos. | §5.8: drawn from your own photos so the community recognises it. |
+| Steeple chapel, red-domed gazebo | The Crossroads front from the street photo: low stucco gable, open arched bell-cote with the cross, rounded centre bay with an arched entrance, arched windows, terracotta wings and two palms, plus the real octagonal brown-shingle gazebo on red pavers. The iron fence with café lights and the round café tables come from the event photos. | §5.8: drawn from your own photos so the community recognises it. |
 
 ## Open items for Mark
 1. **End card**: add the real date, time and place, and I'll fade it in at t = 22.5 s (§10.4). Nothing has been invented.

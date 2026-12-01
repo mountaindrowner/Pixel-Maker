@@ -110,80 +110,102 @@ export function sky() {
    1  THE CROSSROADS  420 × 340   (front elevation, centred on the crease)
    ====================================================================== */
 export function church() {
+  // Front elevation of The Crossroads (photo): a wide low-pitched stucco gable with an open arched
+  // bell-cote and cross on the peak, a rounded central bay with an arched entrance, a large arched
+  // opening flanked by two small ones, small arched windows along the base, terracotta side wings
+  // and two palms. Centred on the crease.
   const W = 420, H = 340, p = new Piece('church', W, H, 31), a = p.a, c = 210;
-  const WALL = linGrad(a, 0, 40, 0, 340, [[0, '#EDE8DD'], [1, '#E3DCCD']]);
-  const METAL = '#8E9AB0', METAL_D = '#6B7790', TERRA = '#A4472F', TERRA_D = '#7A2F20', BRICK = '#8C3E2C', STONE = '#B9B2A4';
-  const win = (x, y, w, h, arch = false, strength = 0.5) => {
-    const d = arch ? `M${x},${y + h}L${x},${y + w / 2}A${w / 2},${w / 2} 0 0 1 ${x + w},${y + w / 2}L${x + w},${y + h}Z` : `M${x},${y}h${w}v${h}h${-w}Z`;
-    fillPath(a, d, '#3B2A22');
-    const inner = arch ? `M${x + 1.5},${y + h - 1.5}L${x + 1.5},${y + w / 2}A${w / 2 - 1.5},${w / 2 - 1.5} 0 0 1 ${x + w - 1.5},${y + w / 2}L${x + w - 1.5},${y + h - 1.5}Z` : `M${x + 1.5},${y + 1.5}h${w - 3}v${h - 3}h${-(w - 3)}Z`;
+  const STUCCO = linGrad(a, 0, 60, 0, 340, [[0, '#EFEAE0'], [1, '#E2DBCD']]), STUCCO_SH = '#D3CBBB', TERRA = '#B4553A', TERRA_D = '#83351F';
+  const archD = (x, y, w, h) => `M${x},${y + h}L${x},${y + w / 2}A${w / 2},${w / 2} 0 0 1 ${x + w},${y + w / 2}L${x + w},${y + h}Z`;
+  const litArch = (x, y, w, h, strength = 0.45, frame = true) => {
+    if (frame) fillPath(a, archD(x - 1.6, y - 1.6, w + 3.2, h + 1.6), STUCCO_SH);
+    fillPath(a, archD(x, y, w, h), '#3B2A22');
+    const inner = archD(x + 1.3, y + 1.3, w - 2.6, h - 1.3);
     fillPath(a, inner, linGrad(a, 0, y, 0, y + h, [[0, '#FFE3A1'], [1, '#FFC765']]));
     p.glowShape(new Path2D(inner), '#FFCF7A', strength);
-    strokePath(a, `M${x + w / 2},${y + 2}V${y + h - 1}M${x + 1},${y + h * 0.55}H${x + w - 1}`, '#7A4A26', 1.1, 'butt');
   };
-  // ---- side wings (flat roof, parapet) ----
+  // ---- terracotta side wings ----
   for (const s of [-1, 1]) {
-    const x0 = s < 0 ? 18 : 306, x1 = s < 0 ? 114 : 402;
-    rect(a, x0, 196, x1 - x0, 144, WALL);
-    rect(a, x0 - 3, 190, x1 - x0 + 6, 9, '#D8D1C2');                      // parapet cap
-    fillPath(a, `M${x0 - 4},192Q${(x0 + x1) / 2},${183} ${x1 + 4},192L${x1 + 4},195L${x0 - 4},195Z`, SNOW);
-    for (const k of [0, 1]) { const wx = x0 + 16 + k * 42; win(wx, 228, 22, 62, true, 0.8); rect(a, wx - 3, 290, 28, 4, '#D1CABB'); fillPath(a, `M${wx - 3},290q14,-4 28,0z`, SNOW); }
-    rect(a, x0, 196, 4, 144, '#D6CFC0'); rect(a, x1 - 4, 196, 4, 144, '#D6CFC0');
-    // garland swag with warm bulbs along the parapet
-    const sw = `M${x0},202Q${(x0 * 3 + x1) / 4},214 ${(x0 + x1) / 2},202Q${(x0 + x1 * 3) / 4},214 ${x1},202`;
-    strokePath(a, sw, PINE[1], 4.2); strokePath(a, sw, PINE[0], 2.2);
-    for (let t = 0.06; t < 1; t += 0.11) { const xx = lerp(x0, x1, t), ph = ((xx - x0) / (x1 - x0) * 2) % 1, yy = 202 + 12 * 4 * ph * (1 - ph) * 0.75; p.light(xx, yy + 1.5, 1.6, '#FFDB8C'); }
+    const x0 = s < 0 ? 6 : 372, x1 = s < 0 ? 48 : 414;
+    rect(a, x0, 236, x1 - x0, 104, STUCCO);
+    const roof = s < 0 ? `M${x0 - 4},238L${x0 + 6},222L${x1},222L${x1},238Z` : `M${x0},238L${x0},222L${x1 - 6},222L${x1 + 4},238Z`;
+    fillPath(a, roof, TERRA);
+    for (let x = x0; x < x1; x += 4.2) strokePath(a, `M${x},223V238`, TERRA_D, 0.8, 'butt');
+    rect(a, x0 - 4, 237, x1 - x0 + 8, 2.4, TERRA_D);
+    fillPath(a, `M${x0 + (s < 0 ? 6 : 0)},222q${(x1 - x0) / 2},-4 ${x1 - x0 - (s < 0 ? 6 : 6)},0z`, SNOW);
+    litArch(x0 + 14, 296, 14, 26, 0.4);
   }
-  // ---- main sanctuary gable ----
-  const gable = `M98,152L${c},48L322,152L322,340L98,340Z`;
-  fillPath(a, gable, WALL);
-  fillPath(a, `M${c},48L322,152L322,340L${c},340Z`, 'rgba(120,110,140,.06)');   // pigment: the right flank painted a touch cooler
-  // standing-seam metal fascia + roof edge (front view of the gable) with snow
-  const fasc = `M88,156L${c},40L332,156L322,160L${c},52L98,160Z`;
-  fillPath(a, fasc, METAL);
-  for (let i = 0; i < 26; i++) { const t = i / 25; strokePath(a, `M${lerp(90, c, t)},${lerp(156, 42, t)}l2,3`, METAL_D, 0.7); strokePath(a, `M${lerp(330, c, t)},${lerp(156, 42, t)}l-2,3`, METAL_D, 0.7); }
-  fillPath(a, `M84,154L${c},34L336,154L330,155Q300,140 286,124Q270,110 ${c},50Q150,110 134,124Q120,140 90,155Z`, SNOW);
-  // cross on the gable peak (gold)
-  const cross = `M${c - 3},2h6v12h11v6h-11v26h-6v-26h-11v-6h11Z`;
-  fillPath(a, cross, linGrad(a, c - 14, 0, c + 14, 0, [[0, GOLD_SH], [0.45, GOLD_HI], [0.6, GOLD], [1, GOLD_SH]]));
-  // rose window
-  ellipse(a, c, 98, 19, 19, '#D5CEBF'); ellipse(a, c, 98, 16, 16, '#3B2A22');
-  ellipse(a, c, 98, 14.5, 14.5, radGrad(a, c, 98, 0, 15, [[0, '#FFF0C0'], [1, '#FFB955']]));
-  p.glowShape(new Path2D(`M${c + 14.5},98A14.5,14.5 0 1 1 ${c - 14.5},98A14.5,14.5 0 1 1 ${c + 14.5},98Z`), '#FFC870', 0.5);
-  for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; strokePath(a, `M${c},98L${c + Math.cos(an) * 14.5},${98 + Math.sin(an) * 14.5}`, '#7A4A26', 1.1); }
-  ellipse(a, c, 98, 4, 4, '#C9443A'); p.glowShape(new Path2D(`M${c + 4},98A4,4 0 1 1 ${c - 4},98A4,4 0 1 1 ${c + 4},98Z`), '#FF7A50', 0.8);
-  // tall arched window with a cross in its leading (the arch seen from above in the photos)
-  fillPath(a, `M${c - 28},214L${c - 28},150A28,28 0 0 1 ${c + 28},150L${c + 28},214Z`, '#D5CEBF');
-  win(c - 24, 126, 48, 86, true, 0.55);
-  strokePath(a, `M${c},132V210M${c - 14},156H${c + 14}`, '#6B3A1F', 2.4, 'butt');
-  // pilasters
-  [[98, 106], [314, 322]].forEach(([x0, x1]) => rect(a, x0, 152, x1 - x0, 188, '#D9D2C3'));
-  // terracotta entrance portico with brick columns
-  const pr = `M${c - 66},258L${c},220L${c + 66},258L${c + 60},262L${c},228L${c - 60},262Z`;
-  fillPath(a, `M${c - 58},258L${c},224L${c + 58},258Z`, '#E7E0D2');
-  fillPath(a, pr, TERRA);
-  for (let i = 0; i < 12; i++) { const t = i / 11; strokePath(a, `M${lerp(c - 64, c, t)},${lerp(258, 221, t)}l0,4`, TERRA_D, 1); strokePath(a, `M${lerp(c + 64, c, t)},${lerp(258, 221, t)}l0,4`, TERRA_D, 1); }
-  fillPath(a, `M${c - 70},257L${c},216L${c + 70},257L${c + 62},258Q${c + 30},236 ${c},224Q${c - 30},236 ${c - 62},258Z`, SNOW);
-  rect(a, c - 60, 262, 120, 6, '#CFC7B6');
-  [[c - 58, c - 46], [c + 46, c + 58]].forEach(([x0, x1]) => { rect(a, x0, 268, x1 - x0, 64, BRICK); for (let y = 270; y < 332; y += 5) strokePath(a, `M${x0},${y}H${x1}`, 'rgba(60,20,12,.35)', 0.5, 'butt'); rect(a, x0 - 2, 266, x1 - x0 + 4, 4, '#B5513A'); });
-  // glass double doors, warmly lit, wreath above
-  fillPath(a, `M${c - 34},332V280h68v52Z`, '#3B2A22');
-  [[c - 31, c - 1.5], [c + 1.5, c + 31]].forEach(([x0, x1]) => { const d = `M${x0},331V283H${x1}V331Z`; fillPath(a, d, linGrad(a, 0, 283, 0, 331, [[0, '#FFE0A0'], [1, '#FFBE5C']])); p.glowShape(new Path2D(d), '#FFC870', 0.5); strokePath(a, `M${x0 + 3},300H${x1 - 3}`, '#7A4A26', 1, 'butt'); });
-  ellipse(a, c, 271, 7.5, 7.5, PINE[1]); ellipse(a, c, 271, 3.6, 3.6, TERRA); ellipse(a, c, 271, 3.2, 3.2, '#E7E0D2');
-  for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2; ellipse(a, c + Math.cos(an) * 5.6, 271 + Math.sin(an) * 5.6, 2.3, 2.3, i % 2 ? PINE[0] : '#2B8758'); }
-  [[-4, 0], [4, 0], [0, -2]].forEach(([dx, dy]) => ellipse(a, c + dx, 277 + dy, 1.4, 1.4, CRIM[0]));
-  fillPath(a, `M${c - 6},278l6,-3l6,3l-2,6l-4,-3l-4,3z`, CRIM[0]);
+  // ---- main gable (low pitch, smooth parapet edge) ----
+  const gable = `M36,156L${c},74L384,156L384,340L36,340Z`;
+  fillPath(a, gable, STUCCO);
+  fillPath(a, `M${c},74L384,156L384,340L${c},340Z`, 'rgba(120,110,140,.05)');
+  strokePath(a, `M36,156L${c},74L384,156`, '#D9D1C1', 3.4);                 // parapet cap
+  fillPath(a, `M30,156L${c},70L390,156L384,158Q300,124 ${c},80Q120,124 36,158Z`, SNOW);
+  // warm café lights along the roof line
+  for (let t = 0.03; t < 0.985; t += 0.034) {
+    const x = lerp(40, 380, t), y = 78 + Math.abs(x - c) / (c - 40) * 78 + 4 + Math.sin(t * Math.PI * 12) * 1.2;
+    p.light(x, y + 3, 1.7, ['#FFE2A0', '#FFD27A', '#FFF0C8'][Math.round(t * 30) % 3]);
+  }
+  // ---- open arched bell-cote with the cross (opening is cut through the card) ----
+  const bx0 = c - 30, bx1 = c + 30, bTop = 0, bBot = 80, th = 6.5;
+  const outer = archD(bx0, bTop, bx1 - bx0, bBot - bTop);
+  const innerW = bx1 - bx0 - 2 * th, inner = archD(bx0 + th, bTop + th, innerW, bBot - bTop - th - 4);
+  a.save(); const bc = new Path2D(outer); bc.addPath(new Path2D(inner)); a.fillStyle = STUCCO; a.fill(bc, 'evenodd');
+  a.restore();
+  strokePath(a, `M${bx0 + th + 1},${bBot - 4}V${bTop + th + innerW / 2}A${innerW / 2 - 1},${innerW / 2 - 1} 0 0 1 ${bx1 - th - 1},${bTop + th + innerW / 2}V${bBot - 4}`, STUCCO_SH, 1.2);
+  rect(a, bx0 - 3, bBot - 5, bx1 - bx0 + 6, 6, '#E4DDCF');
+  // cross inside the opening, standing on the sill
+  fillPath(a, `M${c - 3.2},18h6.4v58h-6.4Z M${c - 15},31h30v6.4h-30Z`, '#EDE7DC');
+  strokePath(a, `M${c + 3.2},18v58M${c - 15},37.4h30`, STUCCO_SH, 0.9, 'butt');
+  fillPath(a, `M${bx0 - 1},${bTop + 30}A${(bx1 - bx0) / 2 + 1},${(bx1 - bx0) / 2 + 1} 0 0 1 ${bx1 + 1},${bTop + 30}L${bx1 - 2},${bTop + 30}A${(bx1 - bx0) / 2 - 2},${(bx1 - bx0) / 2 - 2} 0 0 0 ${bx0 + 2},${bTop + 30}Z`, SNOW);
+  // ---- large arched opening flanked by two small arched windows ----
+  litArch(c - 21, 150, 42, 40, 0.5);
+  litArch(c - 44, 166, 12, 28, 0.4); litArch(c + 32, 166, 12, 28, 0.4);
+  // ---- rounded central bay with the arched entrance ----
+  const bay = `M${c - 36},340L${c - 36},226A36,36 0 0 1 ${c + 36},226L${c + 36},340Z`;
+  fillPath(a, bay, linGrad(a, c - 36, 0, c + 36, 0, [[0, '#F4F0E8'], [0.55, '#EDE7DC'], [1, '#D9D1C2']]));
+  strokePath(a, `M${c - 36},340L${c - 36},226A36,36 0 0 1 ${c + 36},226L${c + 36},340`, STUCCO_SH, 1.2);
+  fillPath(a, `M${c - 37},226A37,37 0 0 1 ${c + 37},226L${c + 33},224A33,33 0 0 0 ${c - 33},224Z`, SNOW);
+  // entrance: deep arched recess, warm glass doors, wreath
+  fillPath(a, archD(c - 21, 270, 42, 70), STUCCO_SH);
+  fillPath(a, archD(c - 17, 275, 34, 65), '#3B2A22');
+  [[c - 15, c - 1], [c + 1, c + 15]].forEach(([x0, x1]) => { const d = `M${x0},339V300H${x1}V339Z`; fillPath(a, d, linGrad(a, 0, 300, 0, 339, [[0, '#FFE0A0'], [1, '#FFBE5C']])); p.glowShape(new Path2D(d), '#FFC870', 0.5); });
+  const fan = archD(c - 15, 277, 30, 21); fillPath(a, fan, '#FFD891'); p.glowShape(new Path2D(fan), '#FFC870', 0.45);
+  strokePath(a, `M${c},279V298M${c - 15},298H${c + 15}`, '#7A4A26', 1.2, 'butt');
+  for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2; ellipse(a, c + Math.cos(an) * 7, 256 + Math.sin(an) * 7, 3.2, 3.2, i % 2 ? PINE[0] : '#2B8758'); }
+  fillPath(a, `M${c},263l-6,-3v7zM${c},263l6,-3v7z`, CRIM[0]);
+  // small arched windows along the base of the main wall
+  [58, 82, 106, 300, 324, 348].forEach((x) => litArch(x, 306, 12, 22, 0.35));
   // stone plinth + steps
-  rect(a, 18, 330, 384, 10, STONE); rect(a, c - 44, 332, 88, 8, '#CEC7B8'); rect(a, c - 52, 336, 104, 4, '#D9D3C6');
-  // snowy shrubs along the front (hedges in the aerial photo) with red poinsettia dots
+  rect(a, 6, 334, 408, 6, '#C9C1B1'); rect(a, c - 30, 334, 60, 6, '#D9D3C6');
+  // ---- two palms flanking the bay, trunks wrapped in warm lights ----
+  const palm = (x, top, lean, seed) => {
+    const r = rng(seed), bend = (t) => x + lean * t * t;
+    for (let k = 0; k < 18; k++) {
+      const t0 = k / 18, t1 = (k + 1) / 18, y0 = lerp(338, top, t0), y1 = lerp(338, top, t1), w = lerp(5.4, 3.6, t0);
+      fillPath(a, `M${bend(t0) - w},${y0}L${bend(t1) - w * 0.95},${y1}L${bend(t1) + w * 0.95},${y1}L${bend(t0) + w},${y0}Z`, k % 2 ? '#6E5438' : '#5E4630');
+      strokePath(a, `M${bend(t0) - w},${y0}L${bend(t0) + w},${y0 - 1.5}`, '#3E2C1C', 0.8, 'butt');
+    }
+    for (let k = 0; k < 15; k++) { const t = k / 15, y = lerp(334, top + 8, t), side = k % 2 ? 1 : -1; p.light(bend(t) + side * 3.2, y, 1.4, ['#FFE2A0', '#FF4D4D', '#45D27F', '#FFB43C'][k % 4]); }
+    const cx = bend(1), cy = top;
+    for (let k = 0; k < 13; k++) {
+      const an = Math.PI + (k / 12) * Math.PI + (r() - 0.5) * 0.25, len = 30 + r() * 16, droop = 10 + r() * 12;
+      const ex = cx + Math.cos(an) * len, ey = cy + Math.sin(an) * len * 0.55 + droop, mx = cx + Math.cos(an) * len * 0.5, my = cy + Math.sin(an) * len * 0.5 - 4;
+      const nx = -(ey - cy) / len, ny = (ex - cx) / len;
+      fillPath(a, `M${cx},${cy}Q${mx + nx * 5},${my + ny * 5} ${ex},${ey}Q${mx - nx * 5},${my - ny * 5} ${cx},${cy}Z`, k % 2 ? PINE[1] : '#2C7A4E');
+      for (let q = 1; q < 9; q++) { const t = q / 9, px = (1 - t) ** 2 * cx + 2 * (1 - t) * t * mx + t * t * ex, py = (1 - t) ** 2 * cy + 2 * (1 - t) * t * my + t * t * ey; strokePath(a, `M${px},${py}l${nx * 6 + (ex - cx) * 0.06},${ny * 6 + 3}M${px},${py}l${-nx * 6 + (ex - cx) * 0.06},${-ny * 6 + 3}`, k % 2 ? '#174F35' : '#1F6B45', 1.3); }
+    }
+    ellipse(a, cx, cy + 2, 5, 4, '#4A3622');
+  };
+  palm(132, 180, -10, 71); palm(288, 186, 12, 73);
+  // shrubs along the front with red poinsettias
   const rr = rng(311);
-  for (const x0 of [24, 56, 128, 270, 316, 350]) {
-    const w = x0 === 128 || x0 === 270 ? 26 : 30;
-    for (let k = 0; k < 6; k++) ellipse(a, x0 + 4 + rr() * w, 324 + rr() * 6, 6 + rr() * 4, 5 + rr() * 3, k % 2 ? PINE[1] : '#1C5E3D');
-    for (let k = 0; k < 4; k++) ellipse(a, x0 + 4 + rr() * w, 319 + rr() * 3, 4 + rr() * 4, 1.8, SNOW);
-    for (let k = 0; k < 3; k++) ellipse(a, x0 + 6 + rr() * (w - 4), 325 + rr() * 5, 1.6, 1.6, '#D0283A');
+  for (const x0 of [10, 44, 120, 258, 336, 380]) {
+    for (let k = 0; k < 5; k++) ellipse(a, x0 + 4 + rr() * 24, 330 + rr() * 5, 6 + rr() * 4, 5 + rr() * 3, k % 2 ? PINE[1] : '#1C5E3D');
+    for (let k = 0; k < 3; k++) ellipse(a, x0 + 4 + rr() * 24, 325 + rr() * 3, 4 + rr() * 3, 1.6, SNOW);
+    for (let k = 0; k < 3; k++) ellipse(a, x0 + 6 + rr() * 20, 331 + rr() * 4, 1.6, 1.6, '#D0283A');
   }
-  snowbank(a, W, H, 333, 3, 13);
+  snowbank(a, W, H, 335, 2.5, 13);
   return p;
 }
 
@@ -407,10 +429,11 @@ function hut(p, ox, title, awn, kind, seed) {
   fillPath(a, `M-10,56L${w / 2},0L${w + 10},56L${w + 4},58Q${w - 30},${38} ${w / 2 + 20},${18}Q${w / 2},${12} ${w / 2 - 20},${18}Q30,38 -4,58Z`, SNOW);
   for (let k = 0; k < 9; k++) { const x = -2 + r() * 14 + (k > 4 ? w - 14 : 0) + (k % 5) * 0; const ix = k < 5 ? -4 + k * 3.5 : w - 10 + (k - 5) * 3.5; fillPath(a, `M${ix},57l1.4,${5 + r() * 6}l1.4,${-(5 + r() * 6)}z`, '#E2EAF7'); void x; }
   // sign board on the gable front (Cinzel 700, #6A1520)
-  rrect(a, 64, 26, 112, 26, 3, '#5A1A1A'); rrect(a, 66, 28, 108, 22, 2, '#F6ECD6');
-  strokePath(a, `M69,31h102v16h-102z`, 'rgba(106,21,32,.4)', 0.6);
-  a.font = `700 13.5px ${FC}`; a.textAlign = 'center'; a.textBaseline = 'alphabetic'; a.fillStyle = '#6A1520';
-  a.fillText(title, w / 2, 44.2);
+  a.font = `700 13.5px ${FC}`; const tw = a.measureText(title).width, sw = Math.max(112, Math.min(168, tw + 26)), fs = Math.min(13.5, 13.5 * (sw - 22) / tw), sx = w / 2 - sw / 2;
+  rrect(a, sx, 26, sw, 26, 3, '#5A1A1A'); rrect(a, sx + 2, 28, sw - 4, 22, 2, '#F6ECD6');
+  strokePath(a, `M${sx + 5},31h${sw - 10}v16h${-(sw - 10)}z`, 'rgba(106,21,32,.4)', 0.6);
+  a.font = `700 ${fs.toFixed(2)}px ${FC}`; a.textAlign = 'center'; a.textBaseline = 'alphabetic'; a.fillStyle = '#6A1520';
+  a.fillText(title, w / 2, 39 + fs * 0.38);
   // scalloped striped awning
   const aw = new Path2D(); aw.moveTo(-2, 58); aw.lineTo(w + 2, 58); aw.lineTo(w + 2, 78); for (let x = w + 2; x > 0; x -= 18.5) aw.arc(x - 9.25, 78, 9.25, 0, Math.PI, false); aw.closePath();
   fillPath(a, aw, awn);
@@ -432,12 +455,11 @@ function hut(p, ox, title, awn, kind, seed) {
     rrect(a, 98, 106, 22, 28, 4, 'rgba(225,235,245,.9)'); for (let k = 0; k < 7; k++) rrect(a, 101 + (k % 3) * 6, 112 + Math.floor(k / 3) * 7, 5, 5, 1.5, '#FFFFFF'); rect(a, 98, 104, 22, 4, '#C9A24E');
     rrect(a, 186, 64, 0, 0, 0, '#000');
   } else {
-    rrect(a, 26, 92, 54, 42, 4, '#B8BCC8'); rect(a, 26, 92, 12, 42, '#D9DCE4'); rrect(a, 22, 88, 62, 7, 2, '#D9DCE4'); rrect(a, 46, 82, 14, 7, 2, '#8E93A3');
-    strokePath(a, `M40,84c-6,-8 6,-12 0,-22M66,84c-6,-8 6,-12 0,-22`, 'rgba(246,240,230,.9)', 2.2);
-    ellipse(a, 160, 132, 50, 5.5, '#EFE6D4'); ellipse(a, 160, 131, 44, 3.5, '#D9CFBA');
-    for (let i = 0; i < 7; i++) { const x = 124 + i * 12; fillPath(a, `M${x},131Q${x + 6},${112} ${x + 12},131Z`, '#E3BF6A'); strokePath(a, `M${x + 6},128V116`, '#B58B3E', 0.8); }
-    for (let i = 0; i < 3; i++) ellipse(a, 108 + i * 8, 128, 3.6, 3.6, ['#C8202E', '#45A35F', '#E8B84A'][i]);
-    rrect(a, 200, 110, 20, 22, 3, '#9C6B3A'); strokePath(a, `M200,116h20M200,122h20`, '#6B4423', 1);
+    // Christmas market stall: hanging wreaths, ornaments in baskets, wrapped gifts, candles
+    for (const [x, y] of [[44, 100], [76, 96]]) { strokePath(a, `M${x},86V${y - 9}`, '#1a1410', 0.8); for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2; ellipse(a, x + Math.cos(an) * 7, y + Math.sin(an) * 7, 3, 3, i % 2 ? PINE[0] : '#2B8758'); } fillPath(a, `M${x},${y + 7}l-5,-3v6zM${x},${y + 7}l5,-3v6z`, CRIM[0]); }
+    [[150, 120, 22, 14, '#C8202E', '#E8C574'], [174, 116, 18, 18, '#2F6FC9', '#F4EEDF'], [194, 122, 20, 12, '#E8B84A', '#B3202E']].forEach(([x, y, gw, gh, col, rib]) => { rect(a, x, y, gw, gh, col); rect(a, x + gw / 2 - 1.5, y, 3, gh, rib); rect(a, x, y + gh * 0.45, gw, 2.4, rib); fillPath(a, `M${x + gw / 2},${y}c-5,-6 -8,-2 -5,1zM${x + gw / 2},${y}c5,-6 8,-2 5,1z`, rib); });
+    for (const bx of [36, 92]) { fillPath(a, `M${bx - 16},120h32l-3,13h-26z`, '#9C6B3A'); strokePath(a, `M${bx - 15},125h30M${bx - 14},129h28`, '#6B4423', 0.8); ['#C8202E', '#E8B84A', '#DDE3EE', '#2F6FC9', '#45A35F', '#C8202E'].forEach((col, i) => { const ox = bx - 11 + i * 4.4, oy = 117 + (i % 2) * 1.5; ellipse(a, ox, oy, 3, 3, col); ellipse(a, ox - 1, oy - 1, 0.9, 0.9, 'rgba(255,255,255,.7)'); }); }
+    for (const x of [124, 132]) { rect(a, x - 2.4, 120 - (x - 120), 4.8, 14 + (x - 120), '#F1E4C8'); p.light(x, 115 - (x - 120), 1.6, '#FFD27A', { twinkle: false, strength: 0.8 }); }
   }
   // corner posts
   rect(a, 0, 54, 9, 118, '#2F1C10'); rect(a, w - 9, 54, 9, 118, '#2F1C10'); rect(a, 2, 54, 2.5, 118, '#4A2E1A'); rect(a, w - 7, 54, 2.5, 118, '#4A2E1A');
@@ -453,7 +475,7 @@ function hut(p, ox, title, awn, kind, seed) {
 export function booths() {
   const W = 780, H = 185, p = new Piece('booths', W, H, 97), a = p.a;
   hut(p, 14, 'Hot Cocoa', CRIM[0], 'cocoa', 131);
-  hut(p, 526, 'Tamales', PINE[0], 'tamales', 517);
+  hut(p, 526, 'Christmas Market', PINE[0], 'market', 517);
   snowbank(a, W, H, 169, 3.5, 41);
   return p;
 }

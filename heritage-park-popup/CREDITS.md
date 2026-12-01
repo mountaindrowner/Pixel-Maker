@@ -4,7 +4,7 @@
 | Font | Use | Source |
 |---|---|---|
 | Cinzel Decorative 700 | Banner and cover title "Christmas" | Natanael Gama, via `@fontsource/cinzel-decorative` |
-| Cinzel 700 | Booth signs, cover "Heritage Park" | Natanael Gama, via `@fontsource/cinzel` |
+| Cinzel 700 | "Hot Cocoa" and "Christmas Market" signs, cover "Heritage Park" | Natanael Gama, via `@fontsource/cinzel` |
 | Cormorant Garamond Italic 600 | "at Heritage Park", the word "at", UI | Christian Thalmann, via `@fontsource/cormorant-garamond` |
 
 All lettering is set with these fonts in `art/` (no AI lettering).
