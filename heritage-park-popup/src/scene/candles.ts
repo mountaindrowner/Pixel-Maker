@@ -89,7 +89,7 @@ export class Candle {
     const brass = new THREE.MeshStandardMaterial({ color: 0xb4894a, metalness: 1, roughness: 0.32, envMapIntensity: 1.2 });
     const dish = new THREE.Mesh(new THREE.CylinderGeometry(u(r + 14), u(r + 17), u(3.2), 64), brass); dish.position.y = u(1.6 - 3.2); dish.receiveShadow = true; dish.castShadow = true;
     const lip = new THREE.Mesh(new THREE.TorusGeometry(u(r + 15.5), u(1.4), 8, 64), brass); lip.rotation.x = Math.PI / 2; lip.position.y = u(0.4);
-    this.group.add(dish, lip); this.group.position.y += u(3.2);
+    this.group.add(dish, lip); this.group.position.y += u(3.2 + 1.2); // dish rests on the velvet runner
     // flame (flipbook), glows
     this.flameBase = new THREE.Vector3(0, u(H - 3), 0);
     const fmat = new THREE.ShaderMaterial({ vertexShader: FLAME_VS, fragmentShader: FLAME_FS, uniforms: { map: { value: A.get(A.manifest.fx.flame) }, uFrame: { value: 0 }, uGain: { value: 2.2 }, uSkew: { value: 0 }, uScale: { value: new THREE.Vector2(1, 1) }, uShift: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, premultipliedAlpha: true });

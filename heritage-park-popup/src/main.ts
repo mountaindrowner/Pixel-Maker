@@ -7,9 +7,10 @@ import { AssetLoader } from './core/assets';
 import { S, openAt, phiAt, camAt, flareAt, DURATION } from './core/timeline';
 import { Book } from './scene/book';
 import { Pieces } from './scene/pieces';
-import { Candle, CANDLES, patchCandleFalloff } from './scene/candles';
+import { Candle, CANDLES, patchCandleFalloff, CANDLE_DECAY } from './scene/candles';
 patchCandleFalloff();
 import { Particles } from './scene/particles';
+import { Dressing } from './scene/dressing';
 import { cameraPose, applyPose, barHeight } from './scene/camera';
 import { Post } from './scene/post';
 import { shared } from './scene/materials';
@@ -43,7 +44,7 @@ const camera = new THREE.PerspectiveCamera(30.4, 16 / 9, 0.02, 8);
 let started = false, ready = false, t = 0, frameNo = 0;
 let audio: { ctx: AudioContext; master: GainNode; bus: Bus | null; T0: number; music: AudioBuffer | null; muted: boolean } | null = null;
 const t0Perf = performance.now();
-let book: Book, pieces: Pieces, candles: Candle[] = [], particles: Particles, post: Post;
+let dressing: Dressing, frontLight: THREE.SpotLight, book: Book, pieces: Pieces, candles: Candle[] = [], particles: Particles, post: Post;
 let cssW = innerWidth, cssH = innerHeight, bar = 0;
 
 /* ---------------- build ---------------- */
@@ -72,6 +73,14 @@ async function build() {
   (window as any).__scene = scene; (window as any).__post = () => post;
 
   book = new Book(A); scene.add(book.group);
+  dressing = new Dressing(A); scene.add(dressing.group);
+  // a warm light from up front (an off-screen lantern beside the camera): lights the faces of the
+  // pieces and the banner, and throws the cut-outs' shadows back into the scene for depth
+  frontLight = new THREE.SpotLight(0xffb86b, 1.7, 0, 0.42, 1.0, CANDLE_DECAY);
+  frontLight.position.set(-330 * S, 430 * S, 1250 * S); frontLight.target.position.set(0, 230 * S, 100 * S);
+  frontLight.castShadow = true; frontLight.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048);
+  frontLight.shadow.camera.near = 0.1; frontLight.shadow.camera.far = 2.5; frontLight.shadow.bias = -0.0003; frontLight.shadow.normalBias = 0.0002; frontLight.shadow.radius = 5;
+  scene.add(frontLight, frontLight.target);
   pieces = new Pieces(A); scene.add(pieces.group);
   CANDLES.forEach((d, i) => { const c = new Candle(A, d, i, PHONE ? 1024 : 2048, !PHONE || i === 0); candles.push(c); scene.add(c.group); });
   particles = new Particles(A.get(A.manifest.fx.sparkle), A.get(A.manifest.fx.glow), PHONE ? 40 : 70); scene.add(particles.group);
@@ -95,9 +104,12 @@ function pose(tt: number, clk: number) {
   book.update(phi, open);
   const fb = pieces.update(phi);
   candles.forEach((c) => c.update(clk, RM));
+  dressing.update(clk, RM);
+  frontLight.intensity = 1.7 * (0.94 + 0.06 * candles[0].f);
   const H = canvas.height, W = canvas.width, barPx = bar * (RENDER ? 1 : DPR);
   const inner = Math.max(1, H - 2 * barPx);
-  applyPose(camera, cameraPose(open, cam, clk, RM, W / inner, H / inner));
+  const cp = cameraPose(started ? tt : 0, open, clk, RM, W / inner, H / inner);
+  applyPose(camera, cp); post.focus.copy(cp.focus);
   camera.aspect = W / H; camera.updateProjectionMatrix();
   particles.uPx.value = H / (2 * Math.tan((camera.fov * Math.PI) / 360));
   candles[0].flameWorld(keyPos);

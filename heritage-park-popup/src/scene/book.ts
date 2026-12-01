@@ -89,7 +89,7 @@ export class Book {
     const gr = cx.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(0.55, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256);
     const ct = new THREE.CanvasTexture(cs);
     this.contact = new THREE.Mesh(new THREE.PlaneGeometry(u(1120), u(760)), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false, toneMapped: false }));
-    this.contact.rotation.x = -Math.PI / 2; this.contact.position.y = u(-13.9); this.contact.renderOrder = -1; this.group.add(this.contact);
+    this.contact.rotation.x = -Math.PI / 2; this.contact.position.y = u(-12.95); this.contact.renderOrder = -1; this.group.add(this.contact);
   }
 
   update(phi: number, open: number) {

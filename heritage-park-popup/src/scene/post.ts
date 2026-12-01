@@ -1,6 +1,6 @@
 // Post stack (spec §7.5): AO → depth of field → bloom → ACES tone mapping → vignette → grain/flare/letterbox.
 import * as THREE from 'three';
-import { EffectComposer, RenderPass, EffectPass, DepthOfFieldEffect, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, Effect, BlendFunction } from 'postprocessing';
+import { EffectComposer, RenderPass, EffectPass, DepthOfFieldEffect, BloomEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect, Effect, BlendFunction, ChromaticAberrationEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { S } from '../core/timeline';
 
@@ -50,7 +50,10 @@ export class Post {
     const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
     const vig = new VignetteEffect({ offset: 0.45, darkness: 0.72 });
     this.finish = new FinishEffect();
+    // a hint of lens fringing toward the frame edges (cinema glass)
+    const ca = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0007, 0.0004), radialModulation: true, modulationOffset: 0.35 });
     this.composer.addPass(new EffectPass(camera, this.bloom, tone, vig, this.finish));
+    this.composer.addPass(new EffectPass(camera, ca));
   }
   setSize(w: number, h: number) { this.composer.setSize(w, h, false); }
   render(dt: number) { this.composer.render(dt); }
