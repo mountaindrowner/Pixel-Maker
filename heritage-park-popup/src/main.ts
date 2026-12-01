@@ -159,7 +159,10 @@ const fsOK = document.documentElement.requestFullscreen || (document.documentEle
 if (!fsOK) $('fs').style.display = 'none';
 $('fs').addEventListener('click', () => {
   const d = document.documentElement as any, doc = document as any;
-  if (doc.fullscreenElement || doc.webkitFullscreenElement) (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc); else (d.requestFullscreen || d.webkitRequestFullscreen).call(d);
+  try {
+    const r = doc.fullscreenElement || doc.webkitFullscreenElement ? (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc) : (d.requestFullscreen || d.webkitRequestFullscreen).call(d);
+    r?.catch?.(() => {});
+  } catch { /* fullscreen not allowed here */ }
 });
 
 /* ---------------- live loop ---------------- */
