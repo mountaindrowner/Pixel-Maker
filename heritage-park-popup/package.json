@@ -1,0 +1,33 @@
+{
+  "name": "heritage-park-popup",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Christmas at Heritage Park - a candlelit pop-up book (Three.js) with 4K MP4 export",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "assets": "node scripts/gen-pieces.mjs && node scripts/gen-materials.mjs && node scripts/pack-assets.mjs",
+    "reference": "node scripts/capture-reference.mjs",
+    "render": "node scripts/render.mjs",
+    "encode": "bash scripts/encode.sh"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "^5.1.0",
+    "@fontsource/cinzel-decorative": "^5.1.0",
+    "@fontsource/cormorant-garamond": "^5.1.0",
+    "n8ao": "1.9.4",
+    "postprocessing": "6.36.4",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.65",
+    "@types/three": "0.170.0",
+    "sharp": "0.33.5",
+    "typescript": "5.6.3",
+    "vite": "5.4.11",
+    "vitest": "2.1.8"
+  }
+}

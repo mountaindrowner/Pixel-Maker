@@ -1,0 +1,114 @@
+{
+  "unitsPerPx": 0.25,
+  "pieces": [
+    {
+      "id": "sky",
+      "wR": 390,
+      "h": 380,
+      "y0": 360,
+      "albedo": "piece_sky.webp",
+      "emissive": "piece_sky_emissive.webp",
+      "twinkle": "piece_sky_twinkle.png",
+      "outline": "piece_sky_outline.json"
+    },
+    {
+      "id": "church",
+      "wR": 210,
+      "h": 340,
+      "y0": 385,
+      "albedo": "piece_church.webp",
+      "emissive": "piece_church_emissive.webp",
+      "twinkle": "piece_church_twinkle.png",
+      "outline": "piece_church_outline.json"
+    },
+    {
+      "id": "treegaz",
+      "wR": 420,
+      "h": 300,
+      "y0": 408,
+      "albedo": "piece_treegaz.webp",
+      "emissive": "piece_treegaz_emissive.webp",
+      "twinkle": "piece_treegaz_twinkle.png",
+      "outline": "piece_treegaz_outline.json"
+    },
+    {
+      "id": "lights",
+      "wR": 430,
+      "h": 265,
+      "y0": 432,
+      "albedo": "piece_lights.webp",
+      "emissive": "piece_lights_emissive.webp",
+      "twinkle": "piece_lights_twinkle.png",
+      "outline": "piece_lights_outline.json"
+    },
+    {
+      "id": "booths",
+      "wR": 390,
+      "h": 185,
+      "y0": 462,
+      "albedo": "piece_booths.webp",
+      "emissive": "piece_booths_emissive.webp",
+      "twinkle": "piece_booths_twinkle.png",
+      "outline": "piece_booths_outline.json"
+    },
+    {
+      "id": "crowd",
+      "wR": 400,
+      "h": 148,
+      "y0": 500,
+      "albedo": "piece_crowd.webp",
+      "emissive": null,
+      "outline": "piece_crowd_outline.json"
+    },
+    {
+      "id": "banner",
+      "wR": 290,
+      "h": 122,
+      "y0": 538,
+      "albedo": "piece_banner.webp",
+      "emissive": "piece_banner_emissive.webp",
+      "twinkle": "piece_banner_twinkle.png",
+      "outline": "piece_banner_outline.json"
+    }
+  ],
+  "materials": {
+    "paper": [
+      "paper_normal.webp",
+      "paper_roughness.webp",
+      "paper_detail.webp"
+    ],
+    "wood": [
+      "wood_albedo.webp",
+      "wood_normal.webp",
+      "wood_roughness.webp"
+    ],
+    "linen": [
+      "linen_albedo.webp",
+      "linen_normal.webp"
+    ],
+    "wax": [
+      "wax_albedo.webp",
+      "wax_normal.webp"
+    ],
+    "pageEdge": "pageedge_albedo.png"
+  },
+  "fx": {
+    "flame": "flame_flipbook.webp",
+    "glow": "glow_soft.png",
+    "sparkle": "sparkle_star.png",
+    "bokeh": "bokeh_plate.jpg"
+  },
+  "audio": {
+    "music": "music.wav",
+    "sfx": "sfx/"
+  },
+  "cardBack": "card_back.webp",
+  "pages": "page_spread.webp",
+  "cover": {
+    "albedo": "cover_albedo.webp",
+    "foil": "cover_foil_mask.webp",
+    "normal": "cover_normal.webp",
+    "roughness": "cover_roughness.webp",
+    "height": "cover_height.png (master only)"
+  }
+}
