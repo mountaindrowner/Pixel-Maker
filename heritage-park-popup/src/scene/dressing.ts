@@ -9,7 +9,9 @@ const u = (v: number) => v * S;
 const TABLE_Y = -14;
 
 /** needle sprig: a twig with needles on both sides, drawn once into a canvas (alpha cut-out) */
-function sprigTexture() {
+let _sprig: THREE.CanvasTexture | null = null;
+export function sprigTexture() {
+  if (_sprig) return _sprig;
   const N = 256, c = document.createElement('canvas'); c.width = c.height = N;
   const x = c.getContext('2d')!, r = rng(907);
   x.lineCap = 'round';
@@ -29,7 +31,7 @@ function sprigTexture() {
   twig(20, 128, 236, 128, 34, 4);
   twig(80, 128, 170, 70, 24, 2.5); twig(120, 128, 200, 186, 24, 2.5); twig(60, 128, 120, 190, 20, 2);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return t;
+  return (_sprig = t);
 }
 
 export class Dressing {

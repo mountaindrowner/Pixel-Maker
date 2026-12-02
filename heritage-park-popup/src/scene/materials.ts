@@ -113,20 +113,20 @@ export function woodMaterial(A: AssetLoader, rep: number) {
 }
 
 /** pillar wax with a fake subsurface glow near the flame (emissive gradient on the top 25 %) */
-export function waxMaterial(A: AssetLoader, heightM: number, flick: { value: number }) {
+export function waxMaterial(A: AssetLoader, heightM: number, flick: { value: number }, glow = new THREE.Color(1.0, 0.6, 0.235)) {
   const [al, nm] = A.manifest.materials.wax;
   const m = new THREE.MeshPhysicalMaterial({ map: tiled(A.get(al), 2, 1.4), normalMap: tiled(A.get(nm), 2, 1.4), normalScale: new THREE.Vector2(0.7, 0.7), roughness: 0.55, sheen: 0.3, sheenColor: new THREE.Color(0xffe2b8), sheenRoughness: 0.5, envMapIntensity: 0.25 });
   m.onBeforeCompile = (s) => {
-    s.uniforms.uFlick = flick; s.uniforms.uH = { value: heightM };
+    s.uniforms.uFlick = flick; s.uniforms.uH = { value: heightM }; s.uniforms.uGlow = { value: glow };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = position.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH; uniform float uFlick; uniform float uH;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH; uniform float uFlick; uniform float uH; uniform vec3 uGlow;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
   // the flame sits a few mm above the pool: keep its direct light from blowing the wax out
   reflectedLight.directDiffuse = min(reflectedLight.directDiffuse, vec3(0.55, 0.42, 0.3));
   reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.25));`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   float g = smoothstep(0.62, 1.0, vH / uH);
-  totalEmissiveRadiance += vec3(1.0, 0.6, 0.235) * (g * g * 0.55 + g * 0.08) * uFlick;`);
+  totalEmissiveRadiance += uGlow * (g * g * 0.55 + g * 0.08) * uFlick;`);
   };
   return m;
 }

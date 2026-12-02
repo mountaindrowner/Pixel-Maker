@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { AssetLoader } from '../core/assets';
 import { S, flicker, noise1 } from '../core/timeline';
 import { waxMaterial } from './materials';
+import { sprigTexture } from './dressing';
 
 const u = (v: number) => v * S;
 export interface CandleDef { X: number; Y: number; h: number; d: number; k: number; seed: number }
@@ -69,7 +70,9 @@ export class Candle {
       if (y > H - 9) { const k = (y - (H - 9)) / 9, n = noise1((ang + Math.PI) * 3.2, def.seed) - 0.5; p.setY(i, u(y + n * 3.2 * k)); }
     }
     lathe.computeVertexNormals();
-    const wax = waxMaterial(A, u(H), this.flick);
+    // Christmas-red pillar wax; light glowing through red wax near the flame reads deep orange-red, not white
+    const wax = waxMaterial(A, u(H), this.flick, new THREE.Color(0.75, 0.16, 0.06));
+    wax.color.set(0xb81e30); wax.sheenColor.set(0xc04050); wax.sheen = 0.2;
     const body = new THREE.Mesh(lathe, wax); body.receiveShadow = true; body.castShadow = false; // wax is translucent: no self-shadow cone
     this.group.add(body);
     // drips down the side
@@ -90,6 +93,7 @@ export class Candle {
     const dish = new THREE.Mesh(new THREE.CylinderGeometry(u(r + 14), u(r + 17), u(3.2), 64), brass); dish.position.y = u(1.6 - 3.2); dish.receiveShadow = true; dish.castShadow = true;
     const lip = new THREE.Mesh(new THREE.TorusGeometry(u(r + 15.5), u(1.4), 8, 64), brass); lip.rotation.x = Math.PI / 2; lip.position.y = u(0.4);
     this.group.add(dish, lip); this.group.position.y += u(3.2 + 1.2); // dish rests on the velvet runner
+    this.decorate(def, idx);
     // flame (flipbook), glows
     this.flameBase = new THREE.Vector3(0, u(H - 3), 0);
     const fmat = new THREE.ShaderMaterial({ vertexShader: FLAME_VS, fragmentShader: FLAME_FS, uniforms: { map: { value: A.get(A.manifest.fx.flame) }, uFrame: { value: 0 }, uGain: { value: 2.2 }, uSkew: { value: 0 }, uScale: { value: new THREE.Vector2(1, 1) }, uShift: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, premultipliedAlpha: true });
@@ -114,6 +118,41 @@ export class Candle {
     }
     this.group.add(this.light);
     this.startFrame = Math.floor(mulberry(idx * 31 + 7)() * 64);
+  }
+  /** gold satin ribbon with a bow, and a holly wreath (pine sprigs, berries, gold baubles) round the base */
+  private decorate(def: CandleDef, idx: number) {
+    const r = def.d / 2, H = def.h, rnd = mulberry(idx * 53 + 11);
+    const gold = new THREE.MeshStandardMaterial({ color: 0xd8a645, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.3, side: THREE.DoubleSide });
+    const by = H * 0.42;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(u(r + 0.7), u(r + 0.7), u(15), 72, 1, true), gold); band.position.y = u(by); band.receiveShadow = true;
+    this.group.add(band);
+    // bow at the front (facing the reader): two loops and two tails
+    const bow = new THREE.Group(); bow.position.set(0, u(by), u(r + 1.2));
+    for (const s of [-1, 1]) {
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(u(11), u(3.2), 12, 32), gold);
+      loop.scale.set(1.25, 0.75, 0.5); loop.position.set(s * u(12), u(3), 0); loop.rotation.z = s * 0.35; bow.add(loop);
+      const tail = new THREE.Mesh(new THREE.PlaneGeometry(u(7), u(30)), gold); tail.position.set(s * u(6), u(-15), u(0.6)); tail.rotation.z = s * 0.28; bow.add(tail);
+    }
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(u(4.6), 16, 12), gold); knot.scale.set(1, 1, 0.6); bow.add(knot);
+    this.group.add(bow);
+    // holly wreath round the dish
+    const sprigMat = new THREE.MeshStandardMaterial({ map: sprigTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.62, envMapIntensity: 0.2 });
+    const plane = new THREE.PlaneGeometry(u(56), u(56));
+    const n = 34, sprigs = new THREE.InstancedMesh(plane, sprigMat, n * 2);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), R = r + 13;
+    for (let i = 0; i < n * 2; i++) {
+      const a = (i / (n * 2)) * Math.PI * 2 + rnd() * 0.15, rr = R + (rnd() - 0.5) * 10;
+      e.set(-Math.PI / 2 + (rnd() - 0.5) * 0.9, -a + (i % 2 ? Math.PI / 2 : 0), (rnd() - 0.5) * 0.6); q.setFromEuler(e);
+      m.compose(new THREE.Vector3(Math.cos(a) * u(rr), u(7 + rnd() * 7), Math.sin(a) * u(rr)), q, new THREE.Vector3(1, 1, 1).multiplyScalar(0.9 + rnd() * 0.4));
+      sprigs.setMatrixAt(i, m);
+    }
+    sprigs.receiveShadow = true; this.group.add(sprigs);
+    const berries = new THREE.InstancedMesh(new THREE.SphereGeometry(u(3), 10, 8), new THREE.MeshPhysicalMaterial({ color: 0xb3101e, roughness: 0.25, clearcoat: 0.6, envMapIntensity: 0.8 }), 30);
+    for (let i = 0; i < 30; i++) { const c = Math.floor(i / 3), a = (c / 10) * Math.PI * 2 + 0.3, rr = R + 2; m.makeTranslation(Math.cos(a) * u(rr) + u((rnd() - 0.5) * 6), u(15 + rnd() * 4), Math.sin(a) * u(rr) + u((rnd() - 0.5) * 6)); berries.setMatrixAt(i, m); }
+    this.group.add(berries);
+    const baubles = new THREE.InstancedMesh(new THREE.SphereGeometry(u(5.5), 18, 12), new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.2, envMapIntensity: 1.6 }), 4);
+    for (let i = 0; i < 4; i++) { const a = Math.PI / 2 + (i - 1.5) * 0.9, rr = R + 4; m.makeTranslation(Math.cos(a) * u(rr), u(14), Math.sin(a) * u(rr)); baubles.setMatrixAt(i, m); baubles.setColorAt(i, new THREE.Color(i % 2 ? 0xd4a14a : 0x9e1424)); }
+    this.group.add(baubles);
   }
   update(clk: number, reduced: boolean) {
     const s = this.def.seed;
