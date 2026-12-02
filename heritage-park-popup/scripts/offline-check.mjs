@@ -1,0 +1,17 @@
+import { chromium } from './pw.mjs';
+import path from 'path';
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+page.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) console.log('[net]', r.url()); });
+await page.goto('file://' + path.resolve('out/christmas-heritage-park.html'));
+await page.waitForFunction(() => !document.getElementById('go').disabled || document.getElementById('err').hidden === false, null, { timeout: 600000 });
+console.log('button:', await page.evaluate(() => document.getElementById('goText').textContent));
+await page.evaluate(() => (window.__pause = true));
+await page.waitForFunction(() => [2, 3, 4, 5, 6].every((s) => window.__assets.spreadReady(s)), null, { timeout: 600000 });
+console.log('all spreads loaded offline');
+await page.evaluate(() => { window.__pause = false; window.__seek(36); });
+await page.waitForTimeout(10000);
+await page.screenshot({ path: '/tmp/claude-0/shots/offline_36.png' });
+console.log('font ok:', await page.evaluate(() => document.fonts.check('italic 600 20px "Cormorant Garamond"')));
+await browser.close();

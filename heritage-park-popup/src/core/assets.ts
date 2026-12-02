@@ -74,7 +74,8 @@ export class AssetLoader {
       const bmp = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
       t.image = bmp; t.flipY = false;
     } else {
-      const img = new Image(); img.decoding = 'async'; img.src = url;
+      const r = await fetch(url); if (!r.ok) throw new Error(`Missing asset: ${j.file}`);
+      const img = new Image(); img.decoding = 'async'; img.src = URL.createObjectURL(await r.blob());
       await img.decode().catch(() => { throw new Error(`Missing asset: ${j.file}`); });
       t.image = img; t.flipY = true;
     }

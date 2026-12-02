@@ -17,6 +17,11 @@ npm run build          # static site in dist/ (≈12 MB), host anywhere
 Controls: **Open the book**, plus mute, replay and full screen. Phones get a lighter tier automatically, or force one with `?tier=phone|desktop`.
 `prefers-reduced-motion` jumps straight to the open scene with no sway; the music still plays.
 
+## Offline single file
+```bash
+npm run offline   # → out/christmas-heritage-park.html (~8 MB): opens by double-click, no internet, music included
+```
+
 ## Export the MP4 (spec §10)
 ```bash
 npm run build

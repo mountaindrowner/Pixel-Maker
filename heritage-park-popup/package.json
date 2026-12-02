@@ -12,7 +12,9 @@
     "assets": "node scripts/gen-pieces.mjs && node scripts/gen-materials.mjs && node scripts/pack-assets.mjs",
     "reference": "node scripts/capture-reference.mjs",
     "render": "node scripts/render.mjs",
-    "encode": "bash scripts/encode.sh"
+    "encode": "bash scripts/encode.sh",
+    "offline": "npm run build && node scripts/build-offline.mjs",
+    "render:segments": "bash scripts/render-segments.sh"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.1.0",
