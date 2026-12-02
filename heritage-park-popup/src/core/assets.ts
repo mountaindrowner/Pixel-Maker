@@ -47,6 +47,8 @@ export class AssetLoader {
       this.total++;
       jobs.push(fetch(this.base + p.outline).then((r) => { if (!r.ok) throw new Error(`Missing asset: ${p.outline}`); return r.json(); }).then((j) => { this.outlines.set(p.id, j); this.bump(); }));
     }
+    const ti = (m as any).title;
+    if (ti) { T(ti.albedo, { srgb: true }); T(ti.foil); this.total++; jobs.push(fetch(this.base + ti.outline).then((r) => { if (!r.ok) throw new Error(`Missing asset: ${ti.outline}`); return r.json(); }).then((j) => { this.outlines.set('title', j); this.bump(); })); }
     T(m.cardBack, { srgb: true }); T(m.pages, { srgb: true });
     T(m.cover.albedo, { srgb: true }); T(m.cover.foil); T(m.cover.normal); T(m.cover.roughness);
     m.materials.paper.forEach((f) => T(f, { srgb: f.includes('detail') }));

@@ -11,6 +11,7 @@ import { Candle, CANDLES, patchCandleFalloff, CANDLE_DECAY } from './scene/candl
 patchCandleFalloff();
 import { Particles } from './scene/particles';
 import { Dressing } from './scene/dressing';
+import { TitleScroll } from './scene/title';
 import { cameraPose, applyPose, barHeight } from './scene/camera';
 import { Post } from './scene/post';
 import { shared } from './scene/materials';
@@ -44,7 +45,7 @@ const camera = new THREE.PerspectiveCamera(30.4, 16 / 9, 0.02, 8);
 let started = false, ready = false, t = 0, frameNo = 0;
 let audio: { ctx: AudioContext; master: GainNode; bus: Bus | null; T0: number; music: AudioBuffer | null; muted: boolean } | null = null;
 const t0Perf = performance.now();
-let dressing: Dressing, frontLight: THREE.SpotLight, book: Book, pieces: Pieces, candles: Candle[] = [], particles: Particles, post: Post;
+let title: TitleScroll, dressing: Dressing, frontLight: THREE.SpotLight, book: Book, pieces: Pieces, candles: Candle[] = [], particles: Particles, post: Post;
 let cssW = innerWidth, cssH = innerHeight, bar = 0;
 
 /* ---------------- build ---------------- */
@@ -74,10 +75,11 @@ async function build() {
 
   book = new Book(A); scene.add(book.group);
   dressing = new Dressing(A); scene.add(dressing.group);
+  title = new TitleScroll(A); scene.add(title.group);
   // a warm light from up front (an off-screen lantern beside the camera): lights the faces of the
   // pieces and the banner, and throws the cut-outs' shadows back into the scene for depth
-  frontLight = new THREE.SpotLight(0xffb86b, 1.7, 0, 0.42, 1.0, CANDLE_DECAY);
-  frontLight.position.set(-330 * S, 430 * S, 1250 * S); frontLight.target.position.set(0, 230 * S, 100 * S);
+  frontLight = new THREE.SpotLight(0xffb86b, 1.7, 0, 0.5, 1.0, CANDLE_DECAY);
+  frontLight.position.set(-330 * S, 430 * S, 1250 * S); frontLight.target.position.set(0, 300 * S, 100 * S);
   frontLight.castShadow = true; frontLight.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048);
   frontLight.shadow.camera.near = 0.1; frontLight.shadow.camera.far = 2.5; frontLight.shadow.bias = -0.0003; frontLight.shadow.normalBias = 0.0002; frontLight.shadow.radius = 5;
   scene.add(frontLight, frontLight.target);
@@ -105,6 +107,7 @@ function pose(tt: number, clk: number) {
   const fb = pieces.update(phi);
   candles.forEach((c) => c.update(clk, RM));
   dressing.update(clk, RM);
+  title.update(tt, started);
   frontLight.intensity = 1.7 * (0.94 + 0.06 * candles[0].f);
   const H = canvas.height, W = canvas.width, barPx = bar * (RENDER ? 1 : DPR);
   const inner = Math.max(1, H - 2 * barPx);

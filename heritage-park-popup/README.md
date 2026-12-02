@@ -2,7 +2,7 @@
 
 A 24-second cinematic piece. A crimson cloth-bound book on a walnut table opens by candlelight, and its pages lift a paper Heritage Park:
 The Crossroads sanctuary, the octagonal gazebo and the tree, café lights on the iron fence, the Hot Cocoa and Christmas Market huts, families at the
-café tables, and the title ribbon. It runs as an interactive web page and exports frame-exactly to MP4 for Sunday screens.
+café tables. Once the book is open, a crimson title scroll rises above the scene and unrolls: *Church of the Crossroads · Christmas at Heritage Park*. It runs as an interactive web page and exports frame-exactly to MP4 for Sunday screens.
 
 This is the production rebuild of `reference/reference-prototype.html` to the spec in `christmas-heritage-park-popup-spec.md`.
 It uses Three.js with real point-light shadows, PBR cardstock, cloth, foil, wax and walnut, plus AO, depth of field, bloom, ACES, grain and letterbox.

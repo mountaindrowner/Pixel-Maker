@@ -59,16 +59,6 @@
       "albedo": "piece_crowd.webp",
       "emissive": null,
       "outline": "piece_crowd_outline.json"
-    },
-    {
-      "id": "banner",
-      "wR": 290,
-      "h": 122,
-      "y0": 538,
-      "albedo": "piece_banner.webp",
-      "emissive": "piece_banner_emissive.webp",
-      "twinkle": "piece_banner_twinkle.png",
-      "outline": "piece_banner_outline.json"
     }
   ],
   "materials": {
@@ -101,6 +91,13 @@
   "audio": {
     "music": "music.wav",
     "sfx": "sfx/"
+  },
+  "title": {
+    "albedo": "title_scroll.webp",
+    "foil": "title_scroll_foil.webp",
+    "outline": "title_scroll_outline.json",
+    "wR": 430,
+    "h": 240
   },
   "cardBack": "card_back.webp",
   "pages": "page_spread.webp",

@@ -1,7 +1,7 @@
 // Generate the seven pop-up pieces: albedo (die-cut), emissive, twinkle-id map, outline JSON.
 // Usage: node scripts/gen-pieces.mjs [id ...]
 import fs from 'fs';
-import { PIECES } from '../art/pieces.mjs';
+import { PIECES, titleScroll } from '../art/pieces.mjs';
 import { gouache, dieCut, savePNG, mk, PX, ensureDir } from '../art/lib.mjs';
 import { traceHalves } from '../art/trace.mjs';
 
@@ -23,4 +23,16 @@ for (const def of PIECES) {
   fs.writeFileSync(`${OUT}/piece_${def.id}_outline.json`, JSON.stringify({ wR: def.wR, h: def.h, ...halves }));
   const nv = (s) => halves[s].reduce((n, l) => n + l.pts.length / 2, 0);
   console.log(`${def.id}: ${p.W}x${p.H}  loops L${halves.L.length}/R${halves.R.length} verts ${nv('L')}/${nv('R')}  ${Date.now() - t0} ms`);
+}
+
+// the title scroll (not a V-fold: one flat card that rises and unrolls above the scene)
+if (!only.length || only.includes('title')) {
+  const p = titleScroll();
+  gouache(p.A, 17, 0.7);
+  const albedo = dieCut(p, { margin: 2, thinMargin: 1 });
+  savePNG(albedo, `${OUT}/title_scroll.png`);
+  savePNG(p.foil, `${OUT}/title_scroll_foil.png`);
+  const halves = traceHalves(p.cutAlpha, p.W, p.H, PX, 430, 240);
+  fs.writeFileSync(`${OUT}/title_scroll_outline.json`, JSON.stringify({ wR: 430, h: 240, ...halves }));
+  console.log('title scroll done');
 }

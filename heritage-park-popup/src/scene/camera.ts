@@ -22,13 +22,14 @@ const KEYS: [number, number, number, number, number, number][] = [
   [0.0, 17, 40, 1120, 0, 20],
   [1.2, 13, 41, 1050, 0, 20],
   [3.2, 5, 29, 1240, 70, 40],
-  [5.2, -3, 17, 1430, 150, 50],
-  [8.0, 0, 13, 1390, 165, 50],
-  [13.0, 4, 11.5, 1230, 160, 70],
-  [18.0, 6, 12, 1150, 172, 60],
-  [20.2, 3, 14, 1250, 215, 50],
-  [24.0, -2, 13.5, 1330, 180, 50],
-  [34.0, -5, 13.5, 1350, 178, 50],
+  [5.2, -3, 16, 1480, 200, 55],
+  [7.2, 0, 12.5, 1480, 290, 60],      // tilt up as the title scroll unrolls
+  [9.5, 1, 12, 1450, 285, 60],
+  [13.0, 4, 11, 1360, 270, 70],
+  [18.0, 6, 11.5, 1300, 275, 65],
+  [20.2, 3, 13, 1400, 295, 55],
+  [24.0, -2, 12.5, 1440, 285, 55],
+  [34.0, -5, 12.5, 1460, 283, 55],
 ];
 
 /** Catmull-Rom tangents on non-uniform keys, cubic Hermite between them */
@@ -61,7 +62,7 @@ export function cameraPose(t: number, open: number, clk: number, reduced: boolea
   const roll = hh * (0.45 * Math.sin(clk * 0.21) + (noise1(clk * 0.5, 17) - 0.5) * 0.3) * DEG;
   // focus: the cover while it opens, then the banner; a rack focus to the church mid-hold and back
   const cover = new THREE.Vector3(254 * (1 - open) * S, 12 * S, 0);
-  const banner = new THREE.Vector3(0, 60 * S, 230 * S);
+  const banner = new THREE.Vector3(0, 300 * S, 150 * S); // between the title scroll and the front row
   const churchP = new THREE.Vector3(0, 210 * S, 70 * S);
   const focus = cover.clone().lerp(banner, sm(3.6, 5.6, t)).lerp(churchP, sm(11.2, 12.4, t) * (1 - sm(15.2, 16.4, t)));
   // vertical fov of the region between the letterbox bars; narrow screens are framed by width

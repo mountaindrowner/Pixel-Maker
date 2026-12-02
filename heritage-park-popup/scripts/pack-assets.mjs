@@ -37,6 +37,8 @@ for (const p of PIECES) {
   total += fs.statSync(`${O}/piece_${p.id}_outline.json`).size;
   man.pieces.push(e);
 }
+man.title = { albedo: await conv('title_scroll.png', 'title_scroll.webp', { q: 92, alpha: true }), foil: await conv('title_scroll_foil.png', 'title_scroll_foil.webp', { q: 90 }), outline: 'title_scroll_outline.json', wR: 430, h: 240 };
+fs.writeFileSync(`${O}/title_scroll_outline.json`, fs.readFileSync(`${M}/title_scroll_outline.json`));
 man.cardBack = await conv('card_back.png', 'card_back.webp', { q: 88 });
 man.pages = await conv('page_spread.png', 'page_spread.webp', { q: 90 });
 man.cover = {

@@ -72,6 +72,11 @@ export function sfx(B: Bus, T: number) {
   for (let k = 0; k < 7; k++) { const u = 0.55 + k * 0.065; flap(B, T + OPEN0 + (OPEN1 - OPEN0) * u, 0.08 + k * 0.02); }
   flap(B, T + OPEN1 - 0.05, 0.34); rustle(B, T + 3.6, 1.4, 0.04);
   FIREWORK_T.forEach((f) => pop(B, T + f));
+  // the title scroll: rises (soft whoosh), unrolls (paper), opens (bright shimmer)
+  nz(B, T + 4.95, 0.8, 0.05, 'bandpass', 400, 2400, 0.9);
+  rustle(B, T + 5.75, 1.3, 0.06);
+  flap(B, T + 7.05, 0.2);
+  [86, 89, 91, 94, 98, 103].forEach((m, i) => bell(B, T + 7.05 + i * 0.05, m, 0.06, 1.6));
 }
 /** recorded music.wav swapped in for the generative score */
 export function playBuffer(B: Bus, buf: AudioBuffer, T: number) { const s = B.ctx.createBufferSource(); s.buffer = buf; s.connect(B.out); s.start(T); }

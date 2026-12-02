@@ -55,7 +55,7 @@ export class Particles {
   private gold = new THREE.Color(1.0, 0.84, 0.51).multiplyScalar(2.2);
   constructor(sparkleTex: THREE.Texture, glowTex: THREE.Texture, moteCount = 70) {
     const r = rng(4851);
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 180; i++) {
       const a = (r() - 0.5) * 2.2, v = 60 + r() * 240;
       this.sparks.push({ vx: Math.sin(a) * v, vy: Math.cos(a) * v + 40, vz: (r() - 0.35) * 60, life: 1.6 + r() * 1.8, s: 3 + r() * 6 });
     }
@@ -71,7 +71,7 @@ export class Particles {
       const big = false;
       this.moteDef.push({ x: lerp(-820, 820, r()), y: lerp(10, 560, r()), z: big ? lerp(500, 900, r()) : lerp(-260, 560, r()), ph: r() * 100, ax: 20 + r() * 40, ay: 10 + r() * 30, az: 20 + r() * 40, s: big ? 6 + r() * 4 : 1.1 + r() * 1.6, big });
     }
-    this.sparkle = new PointSet(90, sparkleTex, this.uPx);
+    this.sparkle = new PointSet(180, sparkleTex, this.uPx);
     this.fireworks = new PointSet(FIREWORK_T.length * 80, glowTex, this.uPx);
     this.flashes = new PointSet(FIREWORK_T.length, glowTex, this.uPx);
     this.motes = new PointSet(moteCount, glowTex, this.uPx);
@@ -82,12 +82,13 @@ export class Particles {
 
   update(t: number, clk: number, started: boolean, key: { pos: THREE.Vector3; f: number }, reduced: boolean) {
     // sparkle burst from the gutter at the crease mid-height
-    const O = { x: 0, y: 96, z: 300 };
+    // two gold bursts: from the gutter as the pages lock (4.85 s), from the title as it opens (7.05 s)
     this.sparks.forEach((p, i) => {
-      const dt = t - SPARKLE_T;
+      const second = i >= 90, T0 = second ? 7.05 : SPARKLE_T, O = second ? { x: 0, y: 470, z: 120 } : { x: 0, y: 96, z: 300 };
+      const dt = t - T0, k = second ? 1.4 : 1;
       if (!started || dt < 0 || dt > p.life) { this.sparkle.set(i, 0, -999, 0, this.gold, 0, 0); return; }
       const a = 1 - dt / p.life;
-      this.sparkle.set(i, O.x + ballistic(p.vx, 0, 1.2, dt), O.y + ballistic(p.vy, 30, 1.2, dt), O.z + ballistic(p.vz, 0, 1.2, dt), this.gold, p.s * 2.2 * (0.6 + a * 0.6), a);
+      this.sparkle.set(i, O.x + ballistic(p.vx * k * (second ? 1.6 : 1), 0, 1.2, dt), O.y + ballistic(p.vy * k, 30, 1.2, dt), O.z + ballistic(p.vz, 0, 1.2, dt), this.gold, p.s * 2.2 * (0.6 + a * 0.6), a);
     });
     this.sparkle.flush();
     // fireworks over the sky piece, lying on (just in front of) its surface

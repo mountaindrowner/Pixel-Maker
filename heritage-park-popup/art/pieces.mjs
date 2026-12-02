@@ -3,7 +3,7 @@
 // gazebo, black iron fence with café lights, wooden market huts, round café tables.
 import {
   Piece, Path2D, rng, vn, fbm, cl, lerp, hex, star4, starN, linGrad, radGrad, fillPath, strokePath,
-  ellipse, rect, rrect, curveText, FT, FC, FI,
+  ellipse, rect, rrect, curveText, FT, FC, FI, mk, PX,
 } from './lib.mjs';
 
 const STOCK = '#F3E9D2', GOLD = '#E8C574', GOLD_HI = '#FFF3C4', GOLD_SH = '#B98431';
@@ -637,6 +637,42 @@ export function banner() {
   return p;
 }
 
+/* ======================================================================
+   TITLE SCROLL  860 × 240  (rises above the scene once the book is open, unrolls from the middle)
+   ====================================================================== */
+export const TITLE_LINE1 = 'Church of the Crossroads';
+export function titleScroll() {
+  const W = 860, H = 240, p = new Piece('title', W, H, 91), a = p.a, cx = W / 2;
+  const foil = mk(p.W, p.H), f = foil.getContext('2d'); f.scale(PX, PX); f.fillStyle = '#000'; f.fillRect(0, 0, W, H);
+  const both = (fn) => { fn(a); fn(f); };
+  const top = (x) => 16 - 9 * Math.sin(Math.PI * x / W), bot = (x) => 224 + 7 * Math.sin(Math.PI * x / W);
+  let d = `M0,${top(0)}`; for (let i = 1; i <= 60; i++) { const x = W * i / 60; d += `L${x.toFixed(1)},${top(x).toFixed(2)}`; }
+  for (let i = 60; i >= 0; i--) { const x = W * i / 60; d += `L${x.toFixed(1)},${bot(x).toFixed(2)}`; } d += 'Z';
+  const band = new Path2D(d);
+  fillPath(a, band, linGrad(a, 0, 0, 0, H, [[0, '#B61F30'], [0.5, '#9A1828'], [1, '#6E0F1B']]));
+  a.save(); a.clip(band);
+  for (let i = 0; i < 9; i++) { const x = W * (i + 0.5) / 9; ellipse(a, x, H / 2, 46, 150, `rgba(255,120,130,${0.03 + (i % 2) * 0.03})`); }
+  a.restore();
+  // gold double rules following the edges, and gold corner flourishes
+  const rule = (inset, w) => { let s1 = '', s2 = ''; for (let i = 0; i <= 60; i++) { const x = 14 + (W - 28) * i / 60; s1 += (i ? 'L' : 'M') + x.toFixed(1) + ',' + (top(x) + inset).toFixed(2); s2 += (i ? 'L' : 'M') + x.toFixed(1) + ',' + (bot(x) - inset).toFixed(2); } both((c) => { strokePath(c, s1, c === f ? '#fff' : GOLD, w); strokePath(c, s2, c === f ? '#fff' : GOLD, w); }); };
+  rule(9, 2.2); rule(15, 0.9);
+  // line 1: Laredo Church, set in tracked Cinzel between two small rules
+  both((c) => { c.font = `700 21px ${FC}`; c.textAlign = 'center'; c.letterSpacing = '4px'; c.fillStyle = c === f ? '#fff' : '#F6DFA0'; c.fillText(TITLE_LINE1.toUpperCase(), cx + 2, 58); c.letterSpacing = '0px'; });
+  a.font = `700 21px ${FC}`; a.letterSpacing = '4px'; const lw = a.measureText(TITLE_LINE1.toUpperCase()).width / 2 + 18; a.letterSpacing = '0px';
+  both((c) => { const col = c === f ? '#fff' : GOLD; strokePath(c, `M${cx - lw - 46},50H${cx - lw}M${cx + lw},50H${cx + lw + 46}`, col, 1.4); fillPath(c, star4(cx - lw - 52, 50, 6, 1.8), col); fillPath(c, star4(cx + lw + 52, 50, 6, 1.8), col); });
+  // line 2: Christmas, big gold with a dark outline, sized to fit
+  a.font = `700 80px ${FT}`; const fs = Math.min(80, 80 * 620 / a.measureText('Christmas').width);
+  const gold = (c) => linGrad(c, 0, 92, 0, 150, [[0, '#FFF3C4'], [0.45, '#E4B85A'], [0.55, '#B98431'], [1, '#F4D98D']]);
+  a.font = `700 ${fs.toFixed(1)}px ${FT}`; a.textAlign = 'center'; a.lineJoin = 'round'; a.lineWidth = 4; a.strokeStyle = '#4A0610'; a.strokeText('Christmas', cx, 150); a.fillStyle = gold(a); a.fillText('Christmas', cx, 150);
+  f.font = a.font; f.textAlign = 'center'; f.fillStyle = '#fff'; f.fillText('Christmas', cx, 150);
+  // line 3: at Heritage Park
+  a.font = `italic 600 34px ${FI}`; a.fillStyle = '#FBECC4'; a.fillText('at Heritage Park', cx, 196);
+  // holly at the four corners
+  holly(a, 70, 52, 1.1, 1); holly(a, W - 70, 52, 1.1, -1); holly(a, 70, 196, 1.0, 1); holly(a, W - 70, 196, 1.0, -1);
+  p.foil = foil;
+  return p;
+}
+
 export const PIECES = [
   { id: 'sky', fn: sky, wR: 390, h: 380, y0: 360 },
   { id: 'church', fn: church, wR: 210, h: 340, y0: 385 },
@@ -644,5 +680,4 @@ export const PIECES = [
   { id: 'lights', fn: lights, wR: 430, h: 265, y0: 432 },
   { id: 'booths', fn: booths, wR: 390, h: 185, y0: 462 },
   { id: 'crowd', fn: crowd, wR: 400, h: 148, y0: 500 },
-  { id: 'banner', fn: banner, wR: 290, h: 122, y0: 538 },
 ];
