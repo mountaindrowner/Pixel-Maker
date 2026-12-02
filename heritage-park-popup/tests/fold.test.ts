@@ -3,7 +3,9 @@ import { Vector3 } from 'three';
 import { foldBasis, fitFailures, halfCorners, PieceDims } from '../src/core/fold';
 import manifest from '../public/assets/manifest.json';
 
-const PIECES: (PieceDims & { id: string })[] = manifest.pieces.map((p: any) => ({ id: p.id, wR: p.wR, h: p.h, y0: p.y0 }));
+const ALL: (PieceDims & { id: string; spread: number })[] = manifest.pieces.map((p: any) => ({ id: p.id, spread: p.spread ?? 1, wR: p.wR, h: p.h, y0: p.y0 }));
+const PIECES = ALL;
+const SPREADS = [...new Set(ALL.map((p) => p.spread))].map((s) => ALL.filter((p) => p.spread === s));
 const SAMPLES = Array.from({ length: 200 }, (_, k) => (Math.PI * k) / 199);
 
 // segment (p,q) vs triangle (a,b,c): Möller–Trumbore with segment bounds; ignores coplanar touching
@@ -36,7 +38,7 @@ describe('fit rules (§3.3)', () => {
 });
 
 describe('no penetration (§11 phase 3)', () => {
-  it('no two pieces intersect at 200 φ samples', () => {
+  for (const PIECES of SPREADS) it(`spread ${PIECES[0].spread}: no two pieces intersect at 200 φ samples`, () => {
     const hits: string[] = [];
     for (const phi of SAMPLES) {
       const fb = foldBasis(phi), C = PIECES.map((p, i) => halfCorners(fb, p, i));
@@ -46,7 +48,7 @@ describe('no penetration (§11 phase 3)', () => {
     }
     expect(hits.slice(0, 5)).toEqual([]);
   });
-  it('no piece dips below either page', () => {
+  for (const PIECES of SPREADS) it(`spread ${PIECES[0].spread}: no piece dips below either page`, () => {
     for (const phi of SAMPLES) {
       const fb = foldBasis(phi);
       PIECES.forEach((p, i) => { const c = halfCorners(fb, p, i); for (const v of c.R) expect(v.y).toBeGreaterThan(-1e-6); for (const v of c.L) expect(v.dot(fb.nPageL)).toBeGreaterThan(-1e-6); });

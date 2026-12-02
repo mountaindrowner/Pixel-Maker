@@ -1,7 +1,9 @@
 // Generate the seven pop-up pieces: albedo (die-cut), emissive, twinkle-id map, outline JSON.
 // Usage: node scripts/gen-pieces.mjs [id ...]
 import fs from 'fs';
-import { PIECES, titleScroll } from '../art/pieces.mjs';
+import { PIECES as P1, titleScroll } from '../art/pieces.mjs';
+import { SPREAD_PIECES } from '../art/spreads.mjs';
+const PIECES = [...P1, ...SPREAD_PIECES];
 import { gouache, dieCut, savePNG, mk, PX, ensureDir } from '../art/lib.mjs';
 import { traceHalves } from '../art/trace.mjs';
 

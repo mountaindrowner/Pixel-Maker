@@ -18,11 +18,12 @@ export function barHeight(cssH: number, render: boolean) {
 export interface CamPose { pos: THREE.Vector3; target: THREE.Vector3; roll: number; fov: number; focus: THREE.Vector3 }
 
 // shot keys: t (s), azimuth (deg, + = camera to the right), elevation (deg), distance (u), target y, target z, target x offset (u)
-// 0–1 s   straight down over the closed cover
-// 1–5 s   pulls back and up as the cover opens, staying close
-// 5–8 s   close-ups gliding across the pop-up: the tree and Hot Cocoa → the church → the gazebo and market
-// 8–9.7 s zooms out wide; the title scroll rises behind the sky and unrolls above the scene
-// then a slow drift, a lift for the fireworks and a gentle pull-back
+// spread 1  0–1 overhead cover · 1–5 pull back as it opens · 5–8 close-ups left → church → right
+// turn 1    8.9–12.3 pull back to watch the page turn
+// spread 2  12.6–16 close-ups: jewelry → thrift rack → bakery
+// turn 2    16.8–19.9
+// spread 3  20.4–23.3 close-ups: 550 Pizzeria → diners → LaFe
+// finale    24.3–25.4 zoom out wide as the title scroll rises and unrolls; fireworks; gentle pull-back
 const KEYS: [number, number, number, number, number, number, number][] = [
   [0.0, 0, 84, 1300, 0, 0, 0],
   [1.0, 0, 81, 1250, 0, 0, 0],
@@ -30,13 +31,22 @@ const KEYS: [number, number, number, number, number, number, number][] = [
   [4.9, -12, 26, 760, 140, 150, -230],
   [6.4, -2, 18, 690, 175, 130, -20],
   [7.8, 10, 19, 720, 150, 160, 220],
-  [8.7, 6, 16, 1080, 250, 110, 110],
-  [9.7, 0, 13, 1530, 345, 60, 0],
-  [13.0, 3, 12, 1460, 325, 65, 0],
-  [18.0, 5, 12, 1400, 320, 65, 0],
-  [20.2, 2, 13, 1480, 335, 55, 0],
-  [24.0, -2, 12.5, 1520, 325, 55, 0],
-  [34.0, -5, 12.5, 1540, 323, 55, 0],
+  [8.9, 4, 26, 1150, 120, 90, 0],
+  [10.9, -6, 31, 1260, 110, 80, 0],
+  [12.6, -12, 20, 740, 140, 150, -230],
+  [14.2, 0, 17, 690, 150, 150, 0],
+  [15.8, 12, 19, 740, 140, 160, 230],
+  [16.8, 6, 27, 1150, 120, 90, 0],
+  [18.6, 6, 31, 1260, 110, 80, 0],
+  [20.4, -12, 18, 760, 140, 150, -240],
+  [22.0, 0, 16, 700, 140, 170, 0],
+  [23.3, 12, 18, 760, 140, 150, 240],
+  [24.3, 6, 16, 1100, 240, 110, 100],
+  [25.4, 0, 13, 1530, 345, 60, 0],
+  [29.0, 3, 12, 1460, 335, 65, 0],
+  [31.0, 2, 13, 1480, 340, 55, 0],
+  [34.0, -2, 12.5, 1520, 330, 55, 0],
+  [44.0, -5, 12.5, 1540, 328, 55, 0],
 ];
 
 /** Catmull-Rom tangents on non-uniform keys, cubic Hermite between them */
@@ -67,9 +77,8 @@ export function cameraPose(t: number, open: number, clk: number, reduced: boolea
     target.z + Math.cos(az) * Math.cos(el) * dist,
   );
   const roll = hh * (0.45 * Math.sin(clk * 0.21) + (noise1(clk * 0.5, 17) - 0.5) * 0.3) * DEG;
-  // focus follows what the shot is looking at; a rack focus to the church mid-hold and back
-  const churchP = new THREE.Vector3(0, 210 * S, 70 * S);
-  const focus = target.clone().lerp(churchP, sm(13.2, 14.2, t) * (1 - sm(16.0, 17.0, t)));
+  // focus follows what the shot is looking at
+  const focus = target.clone();
   // vertical fov of the region between the letterbox bars; narrow screens are framed by width
   let tanInner = Math.tan((VFOV / 2) * DEG);
   if (aspectInner < DESIGN_ASPECT) tanInner *= DESIGN_ASPECT / aspectInner;

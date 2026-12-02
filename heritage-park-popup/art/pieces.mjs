@@ -682,3 +682,6 @@ export const PIECES = [
   { id: 'booths', fn: booths, wR: 390, h: 185, y0: 462 },
   { id: 'crowd', fn: crowd, wR: 400, h: 148, y0: 500 },
 ];
+
+// shared helpers for the extra spreads (art/spreads.mjs)
+export { snowbank, person, seated, holly, thin, STOCK, GOLD, GOLD_HI, GOLD_SH, SNOW, SNOW_SH, WARM, CRIM, PINE, NAVY };

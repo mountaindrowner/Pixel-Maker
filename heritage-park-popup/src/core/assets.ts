@@ -1,7 +1,7 @@
 // Manifest loading, validation (aspect ratios §5.9) and texture loading with real progress.
 import * as THREE from 'three';
 
-export interface PieceEntry { id: string; albedo: string; emissive: string | null; twinkle?: string; outline: string; wR: number; h: number; y0: number }
+export interface PieceEntry { id: string; spread?: number; albedo: string; emissive: string | null; twinkle?: string; outline: string; wR: number; h: number; y0: number }
 export interface Manifest {
   unitsPerPx: number; pieces: PieceEntry[]; cardBack: string; pages: string;
   cover: { albedo: string; foil: string; normal: string; roughness: string };
@@ -50,6 +50,7 @@ export class AssetLoader {
     const ti = (m as any).title;
     if (ti) { T(ti.albedo, { srgb: true }); T(ti.foil); this.total++; jobs.push(fetch(this.base + ti.outline).then((r) => { if (!r.ok) throw new Error(`Missing asset: ${ti.outline}`); return r.json(); }).then((j) => { this.outlines.set('title', j); this.bump(); })); }
     T(m.cardBack, { srgb: true }); T(m.pages, { srgb: true });
+    for (const f of (m as any).spreadPages ?? []) if (f !== m.pages) T(f, { srgb: true });
     T(m.cover.albedo, { srgb: true }); T(m.cover.foil); T(m.cover.normal); T(m.cover.roughness);
     m.materials.paper.forEach((f) => T(f, { srgb: f.includes('detail') }));
     T(m.materials.wood[0], { srgb: true }); T(m.materials.wood[1]); T(m.materials.wood[2]);

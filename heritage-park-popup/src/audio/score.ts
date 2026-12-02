@@ -1,7 +1,7 @@
 // Audio (spec §8): the prototype's generative music box and paper SFX, ported to work on any
 // BaseAudioContext (live AudioContext or OfflineAudioContext for export). Randomness is seeded so
 // the export is repeatable.
-import { OPEN0, OPEN1, FIREWORK_T, TITLE_RISE, TITLE_UNROLL, TITLE_OPEN, rng } from '../core/timeline';
+import { OPEN0, OPEN1, FIREWORK_T, TITLE_RISE, TITLE_UNROLL, TITLE_OPEN, TURNS, BARS, rng } from '../core/timeline';
 
 export interface Bus { ctx: BaseAudioContext; out: GainNode; noise: AudioBuffer; r: () => number }
 const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12);
@@ -49,14 +49,16 @@ export function score(B: Bus, T: number) {
   pad(B, T, [55, 58, 62], 1.3, 0.026);
   [67, 70, 74, 79, 82, 86, 91].forEach((m, i) => bell(B, T + 0.15 + i * 0.07, m, 0.11, 2.2));
   const T0 = T + 1.32, Bar = 1.08, q = Bar / 3, ch = [[55, 58, 62], [53, 58, 62], [51, 55, 58], [50, 54, 57]], bs = [43, 41, 39, 38];
-  for (let i = 0; i < 16; i++) {
-    const tb = T0 + i * Bar, c = i % 4, up = i >= 8;
-    pad(B, tb, ch[c], Bar - 0.1, i >= 12 ? 0.04 : i >= 4 ? 0.032 : 0.026); bass(B, tb, bs[c], Bar * 0.95, 0.2);
+  // 24 bars: ostinato → top line → octave lift → full → a gentler verse for the market → full finale
+  for (let i = 0; i < BARS; i++) {
+    const tb = T0 + i * Bar, c = i % 4, up = (i >= 8 && i < 12) || i >= 20;
+    const lvl = i >= 20 ? 0.042 : i >= 16 ? 0.034 : i >= 12 ? 0.04 : i >= 4 ? 0.032 : 0.026;
+    pad(B, tb, ch[c], Bar - 0.1, lvl); bass(B, tb, bs[c], Bar * 0.95, 0.2);
     ([[0, 70, 0.16], [q, 69, 0.12], [q * 1.5, 70, 0.12], [q * 2, 67, 0.15]] as const).forEach(([o, m, v]) => { bell(B, tb + o, m, v, 1.8); if (up) bell(B, tb + o, m + 12, v * 0.45, 1.4); });
-    if (i >= 4) { const top = (i < 8 || i >= 12 ? [74, 72, 70, 69] : [82, 81, 79, 78])[c]; bell(B, tb, top, 0.2, 3.2); bell(B, tb, top - 12, 0.07, 2.4); for (let k = 0; k < 3; k++) jingle(B, tb + k * q, i >= 12 ? 0.07 : 0.04); }
+    if (i >= 4) { const top = (up ? [82, 81, 79, 78] : [74, 72, 70, 69])[c]; bell(B, tb, top, 0.2, 3.2); bell(B, tb, top - 12, 0.07, 2.4); for (let k = 0; k < 3; k++) jingle(B, tb + k * q, i >= 20 || (i >= 12 && i < 16) ? 0.07 : 0.04); }
   }
   boom(B, T + 4.9, 0.28); [86, 89, 91, 94, 98].forEach((m, i) => bell(B, T + 4.85 + i * 0.045, m, 0.05, 1.4));
-  const TE = T0 + 16 * Bar; bass(B, TE, 43, 4.5, 0.26); pad(B, TE, [55, 59, 62, 67], 4, 0.045); boom(B, TE, 0.45);
+  const TE = T0 + BARS * Bar; bass(B, TE, 43, 4.5, 0.26); pad(B, TE, [55, 59, 62, 67], 4, 0.045); boom(B, TE, 0.45);
   [67, 71, 74, 79, 83, 86, 91].forEach((m, i) => bell(B, TE + i * 0.06, m, 0.13, 3)); bell(B, TE + 0.5, 79, 0.22, 5); bell(B, TE + 0.5, 91, 0.07, 4.5);
   for (let k = 0; k < 6; k++) jingle(B, TE + k * 0.09, 0.05);
 }
@@ -72,6 +74,8 @@ export function sfx(B: Bus, T: number) {
   for (let k = 0; k < 7; k++) { const u = 0.55 + k * 0.065; flap(B, T + OPEN0 + (OPEN1 - OPEN0) * u, 0.08 + k * 0.02); }
   flap(B, T + OPEN1 - 0.05, 0.34); rustle(B, T + 3.6, 1.4, 0.04);
   FIREWORK_T.forEach((f) => pop(B, T + f));
+  // page turns: a lift, a sweep of paper, and the soft slap of the leaf landing
+  for (const [a, b] of TURNS) { rustle(B, T + a, b - a, 0.045); nz(B, T + a + (b - a) * 0.35, (b - a) * 0.5, 0.06, 'bandpass', 600, 2600, 0.7); flap(B, T + b - 0.05, 0.22); }
   // the title scroll: rises (soft whoosh), unrolls (paper), opens (bright shimmer)
   nz(B, T + TITLE_RISE, 0.8, 0.05, 'bandpass', 400, 2400, 0.9);
   rustle(B, T + TITLE_UNROLL, TITLE_OPEN - TITLE_UNROLL, 0.06);

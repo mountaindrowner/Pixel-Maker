@@ -79,8 +79,8 @@ export function pieceBack(A: AssetLoader, P: PaperSet, seed: number) {
 export const cardEdge = () => new THREE.MeshStandardMaterial({ color: 0xf4eedf, roughness: 0.9, envMapIntensity: 0.12 });
 
 /** printed page: one half of the spread with paper maps tiled at 360 u */
-export function pageMaterial(A: AssetLoader, P: PaperSet) {
-  const map = A.get(A.manifest.pages); map.anisotropy = 8;
+export function pageMaterial(A: AssetLoader, P: PaperSet, file?: string) {
+  const map = A.get(file ?? A.manifest.pages); map.anisotropy = 8;
   const rx = 1000 / 360, ry = 640 / 360;
   const m = new THREE.MeshStandardMaterial({ map, roughness: 1, normalMap: tiled(P.normal, rx, ry, 0.13, 0.71), normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap: tiled(P.rough, rx, ry, 0.13, 0.71), envMapIntensity: 0.12 });
   return withDetail(m, tiled(P.detail, rx, ry, 0.13, 0.71));

@@ -50,7 +50,7 @@ export function buildHalfGeometry(loops: Loop[], wR: number, h: number, t = CARD
   return g;
 }
 
-export interface PieceRuntime { id: string; i: number; wR: number; h: number; y0: number; R: THREE.Mesh; L: THREE.Mesh; front: THREE.MeshStandardMaterial; hasEmissive: boolean }
+export interface PieceRuntime { id: string; spread: number; i: number; wR: number; h: number; y0: number; R: THREE.Mesh; L: THREE.Mesh; front: THREE.MeshStandardMaterial; hasEmissive: boolean }
 
 export class Pieces {
   group = new THREE.Group();
@@ -58,11 +58,13 @@ export class Pieces {
   elevation = 0;
   constructor(A: AssetLoader) {
     const P = paperSet(A), edge = cardEdge();
-    A.manifest.pieces.forEach((e, i) => {
+    const idx: Record<number, number> = {};
+    A.manifest.pieces.forEach((e, n) => {
+      const spread = e.spread ?? 1, i = (idx[spread] = (idx[spread] ?? -1) + 1);
       const ol = A.outlines.get(e.id) as Outline;
       const albedo = A.get(e.albedo), emissive = e.emissive ? A.get(e.emissive) : null, twinkle = e.twinkle ? A.get(e.twinkle) : null;
-      const front = pieceFront(A, P, albedo, emissive, twinkle, 2 * e.wR, e.h, i + 1);
-      const back = pieceBack(A, P, i + 3);
+      const front = pieceFront(A, P, albedo, emissive, twinkle, 2 * e.wR, e.h, n + 1);
+      const back = pieceBack(A, P, n + 3);
       const dist = new THREE.MeshDistanceMaterial({ map: albedo, alphaTest: 0.5 });
       const depth = new THREE.MeshDepthMaterial({ map: albedo, alphaTest: 0.5, depthPacking: THREE.RGBADepthPacking });
       const mk = (loops: Loop[]) => {
@@ -71,20 +73,37 @@ export class Pieces {
         m.matrixAutoUpdate = false; m.name = `${e.id}`;
         this.group.add(m); return m;
       };
-      this.list.push({ id: e.id, i, wR: e.wR, h: e.h, y0: e.y0, R: mk(ol.R), L: mk(ol.L), front, hasEmissive: !!emissive });
+      this.list.push({ id: e.id, spread, i, wR: e.wR, h: e.h, y0: e.y0, R: mk(ol.R), L: mk(ol.L), front, hasEmissive: !!emissive });
     });
   }
-  /** place every half from the cover angle φ */
-  update(phi: number) {
-    const fb = foldBasis(phi);
-    this.elevation = fb.elevation;
-    const glow = 2.2 * clamp01((fb.elevation - 0.72) / 0.28);
-    for (const p of this.list) {
-      const { R, L } = halfMatrices(fb, p, p.i, S);
-      p.R.matrix.copy(R); p.L.matrix.copy(L);
-      p.R.matrixWorldNeedsUpdate = p.L.matrixWorldNeedsUpdate = true;
-      if (p.hasEmissive) p.front.emissiveIntensity = glow;
+  /**
+   * Place every half. Spread 1 opens with the cover (φ); each turning leaf closes the spread on its
+   * front (same dihedral as a closing cover, rotated about the gutter by the leaf angle) and opens the
+   * next spread on its back (φ = π − leaf angle).
+   */
+  update(phi: number, leaves: number[] = [], heights: { right: number; left: number; pivot: number }[] = []) {
+    const nS = leaves.length + 1;
+    let fbOut = foldBasis(phi);
+    for (let s = 1; s <= nS; s++) {
+      const closing = leaves[s - 1] ?? 0, opening = s === 1 ? phi : Math.PI - (leaves[s - 2] ?? 0);
+      const visible = opening < Math.PI - 0.004 && closing < Math.PI - 0.004;
+      const hgt = heights[s - 1] ?? { right: 0, left: 0, pivot: 0 };
+      let fb, M = new THREE.Matrix4();
+      if (closing > 1e-4) { fb = foldBasis(closing); M.makeRotationZ(closing).premultiply(new THREE.Matrix4().makeTranslation(0, hgt.pivot * S, 0)); }
+      else { fb = foldBasis(opening); M.makeTranslation(0, ((hgt.right + hgt.left) / 2) * S, 0); }
+      if (s === 1) fbOut = fb;
+      const glow = 2.2 * clamp01((fb.elevation - 0.72) / 0.28);
+      for (const p of this.list) {
+        if (p.spread !== s) continue;
+        p.R.visible = p.L.visible = visible;
+        if (!visible) continue;
+        const { R, L } = halfMatrices(fb, p, p.i, S);
+        p.R.matrix.copy(M).multiply(R); p.L.matrix.copy(M).multiply(L);
+        p.R.matrixWorldNeedsUpdate = p.L.matrixWorldNeedsUpdate = true;
+        if (p.hasEmissive) p.front.emissiveIntensity = glow;
+      }
     }
-    return fb;
+    this.elevation = fbOut.elevation;
+    return fbOut;
   }
 }

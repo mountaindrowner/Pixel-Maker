@@ -3,7 +3,9 @@
 import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
-import { PIECES } from '../art/pieces.mjs';
+import { PIECES as P1 } from '../art/pieces.mjs';
+import { SPREAD_PIECES } from '../art/spreads.mjs';
+const PIECES = [...P1.map((p) => ({ ...p, spread: 1 })), ...SPREAD_PIECES];
 
 const M = 'art/masters', O = 'public/assets';
 fs.mkdirSync(`${O}/half`, { recursive: true });
@@ -26,7 +28,7 @@ async function conv(src, dst, { q = 90, alpha = false, scale = 1, lossless = fal
 }
 const man = { unitsPerPx: 0.25, pieces: [], materials: {}, fx: {}, audio: { music: 'music.wav', sfx: 'sfx/' } };
 for (const p of PIECES) {
-  const e = { id: p.id, wR: p.wR, h: p.h, y0: p.y0 };
+  const e = { id: p.id, spread: p.spread, wR: p.wR, h: p.h, y0: p.y0 };
   e.albedo = await conv(`piece_${p.id}.png`, `piece_${p.id}.webp`, { q: 92, alpha: true });
   if (fs.existsSync(`${M}/piece_${p.id}_emissive.png`)) {
     e.emissive = await conv(`piece_${p.id}_emissive.png`, `piece_${p.id}_emissive.webp`, { q: 88, scale: 0.5 });
@@ -41,6 +43,7 @@ man.title = { albedo: await conv('title_scroll.png', 'title_scroll.webp', { q: 9
 fs.writeFileSync(`${O}/title_scroll_outline.json`, fs.readFileSync(`${M}/title_scroll_outline.json`));
 man.cardBack = await conv('card_back.png', 'card_back.webp', { q: 88 });
 man.pages = await conv('page_spread.png', 'page_spread.webp', { q: 90 });
+man.spreadPages = [man.pages, await conv('page_spread_2.png', 'page_spread_2.webp', { q: 90 }), await conv('page_spread_3.png', 'page_spread_3.webp', { q: 90 })];
 man.cover = {
   albedo: await conv('cover_albedo.png', 'cover_albedo.webp', { q: 90 }),
   foil: await conv('cover_foil_mask.png', 'cover_foil_mask.webp', { q: 92 }),

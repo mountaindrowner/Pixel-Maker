@@ -4,7 +4,8 @@
 import '@fontsource/cormorant-garamond/600-italic.css';
 import * as THREE from 'three';
 import { AssetLoader } from './core/assets';
-import { S, openAt, phiAt, camAt, flareAt, DURATION } from './core/timeline';
+import { S, openAt, phiAt, camAt, flareAt, DURATION, leafAt, TURNS } from './core/timeline';
+import { leafHeight, LEAF_T } from './scene/book';
 import { Book } from './scene/book';
 import { Pieces } from './scene/pieces';
 import { Candle, CANDLES, patchCandleFalloff, CANDLE_DECAY } from './scene/candles';
@@ -103,8 +104,13 @@ const keyPos = new THREE.Vector3();
 function pose(tt: number, clk: number) {
   const open = openAt(tt), phi = phiAt(tt), cam = camAt(tt);
   shared.time.value = clk;
-  book.update(phi, open);
-  const fb = pieces.update(phi);
+  const leaves = TURNS.map((_, k) => (started ? leafAt(tt, k) : 0)), nL = leaves.length;
+  book.update(phi, open, leaves);
+  const lh = (k: number) => leafHeight(k, leaves[k], nL);
+  const heights = Array.from({ length: nL + 1 }, (_, s) => ({
+    right: s < nL ? lh(s) : 0, left: s === 0 ? 0 : lh(s - 1) + LEAF_T, pivot: s < nL ? lh(s) : 0,
+  }));
+  const fb = pieces.update(phi, leaves, heights);
   candles.forEach((c) => c.update(clk, RM));
   dressing.update(clk, RM);
   title.update(tt, started);
@@ -216,7 +222,7 @@ async function renderMode() {
   if (Q.get('audio') !== '0') {
     let music: ArrayBuffer | null = null;
     if (musicUrl) music = await (await fetch(musicUrl)).arrayBuffer();
-    const ab = await renderOffline(Math.max(DUR, 24) + 1, music);
+    const ab = await renderOffline(Math.max(DUR, DURATION) + 1, music);
     await fetch(`${url}/audio`, { method: 'POST', body: wavBytes(ab) });
   }
   (window as any).__done = true;

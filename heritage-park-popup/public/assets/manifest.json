@@ -3,6 +3,7 @@
   "pieces": [
     {
       "id": "sky",
+      "spread": 1,
       "wR": 390,
       "h": 380,
       "y0": 360,
@@ -13,6 +14,7 @@
     },
     {
       "id": "church",
+      "spread": 1,
       "wR": 210,
       "h": 340,
       "y0": 385,
@@ -23,6 +25,7 @@
     },
     {
       "id": "treegaz",
+      "spread": 1,
       "wR": 420,
       "h": 300,
       "y0": 408,
@@ -33,6 +36,7 @@
     },
     {
       "id": "lights",
+      "spread": 1,
       "wR": 430,
       "h": 265,
       "y0": 432,
@@ -43,6 +47,7 @@
     },
     {
       "id": "booths",
+      "spread": 1,
       "wR": 390,
       "h": 185,
       "y0": 462,
@@ -53,12 +58,89 @@
     },
     {
       "id": "crowd",
+      "spread": 1,
       "wR": 400,
       "h": 148,
       "y0": 500,
       "albedo": "piece_crowd.webp",
       "emissive": null,
       "outline": "piece_crowd_outline.json"
+    },
+    {
+      "id": "m_backdrop",
+      "spread": 2,
+      "wR": 390,
+      "h": 360,
+      "y0": 360,
+      "albedo": "piece_m_backdrop.webp",
+      "emissive": "piece_m_backdrop_emissive.webp",
+      "twinkle": "piece_m_backdrop_twinkle.png",
+      "outline": "piece_m_backdrop_outline.json"
+    },
+    {
+      "id": "m_stalls",
+      "spread": 2,
+      "wR": 410,
+      "h": 230,
+      "y0": 420,
+      "albedo": "piece_m_stalls.webp",
+      "emissive": "piece_m_stalls_emissive.webp",
+      "twinkle": "piece_m_stalls_twinkle.png",
+      "outline": "piece_m_stalls_outline.json"
+    },
+    {
+      "id": "m_thrift",
+      "spread": 2,
+      "wR": 170,
+      "h": 205,
+      "y0": 462,
+      "albedo": "piece_m_thrift.webp",
+      "emissive": "piece_m_thrift_emissive.webp",
+      "twinkle": "piece_m_thrift_twinkle.png",
+      "outline": "piece_m_thrift_outline.json"
+    },
+    {
+      "id": "m_shoppers",
+      "spread": 2,
+      "wR": 400,
+      "h": 150,
+      "y0": 500,
+      "albedo": "piece_m_shoppers.webp",
+      "emissive": "piece_m_shoppers_emissive.webp",
+      "twinkle": "piece_m_shoppers_twinkle.png",
+      "outline": "piece_m_shoppers_outline.json"
+    },
+    {
+      "id": "t_backdrop",
+      "spread": 3,
+      "wR": 390,
+      "h": 360,
+      "y0": 360,
+      "albedo": "piece_t_backdrop.webp",
+      "emissive": "piece_t_backdrop_emissive.webp",
+      "twinkle": "piece_t_backdrop_twinkle.png",
+      "outline": "piece_t_backdrop_outline.json"
+    },
+    {
+      "id": "t_trucks",
+      "spread": 3,
+      "wR": 420,
+      "h": 235,
+      "y0": 425,
+      "albedo": "piece_t_trucks.webp",
+      "emissive": "piece_t_trucks_emissive.webp",
+      "twinkle": "piece_t_trucks_twinkle.png",
+      "outline": "piece_t_trucks_outline.json"
+    },
+    {
+      "id": "t_diners",
+      "spread": 3,
+      "wR": 400,
+      "h": 150,
+      "y0": 495,
+      "albedo": "piece_t_diners.webp",
+      "emissive": null,
+      "outline": "piece_t_diners_outline.json"
     }
   ],
   "materials": {
@@ -101,6 +183,11 @@
   },
   "cardBack": "card_back.webp",
   "pages": "page_spread.webp",
+  "spreadPages": [
+    "page_spread.webp",
+    "page_spread_2.webp",
+    "page_spread_3.webp"
+  ],
   "cover": {
     "albedo": "cover_albedo.webp",
     "foil": "cover_foil_mask.webp",
