@@ -10,7 +10,8 @@ export const DESIGN_ASPECT = 1060 / 720;
 export const VFOV = 30.4;
 
 /** letterbox bar height in CSS px: clamp(34, 8vh, 84); render mode scales with the frame */
-export function barHeight(cssH: number, render: boolean) {
+export function barHeight(cssH: number, render: boolean, cssW = cssH * 16 / 9) {
+  if (cssW < cssH) { const b = Math.min(70, Math.max(28, cssH * 0.045)); return render ? b * (cssW / 1080) : b; } // portrait: thinner bars
   const b = Math.min(84, Math.max(34, cssH * 0.08));
   return render ? b * (cssH / 1080) : b;
 }
@@ -83,7 +84,10 @@ export function cameraPose(t: number, open: number, clk: number, reduced: boolea
   const focus = target.clone();
   // vertical fov of the region between the letterbox bars; narrow screens are framed by width
   let tanInner = Math.tan((VFOV / 2) * DEG);
-  if (aspectInner < DESIGN_ASPECT) tanInner *= DESIGN_ASPECT / aspectInner;
+  // portrait (phones, vertical screens): frame the pop-up by width (≈ 960 u across in the wide shots) and
+  // let the extra height hold the title scroll and the fireworks; landscape narrower than the design keeps all 1060 u
+  if (aspectInner < 1) tanInner = Math.max(tanInner, (0.4 * 960 / 1060) / aspectInner);
+  else if (aspectInner < DESIGN_ASPECT) tanInner *= DESIGN_ASPECT / aspectInner;
   const fov = (2 * Math.atan(tanInner * fullOverInner)) / DEG;
   return { pos, target, roll, fov, focus };
 }

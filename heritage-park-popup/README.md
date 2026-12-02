@@ -17,6 +17,10 @@ npm run build          # static site in dist/ (≈12 MB), host anywhere
 Controls: **Open the book**, plus mute, replay and full screen. Phones get a lighter tier automatically, or force one with `?tier=phone|desktop`.
 `prefers-reduced-motion` jumps straight to the open scene with no sway; the music still plays.
 
+## Portrait (9:16)
+`?portrait=1` (or `window.__PORTRAIT = true` before the script) frames the piece 9:16 — full screen on phones, a centred panel on
+wide screens. Any portrait viewport is framed by width so the pop-up fills it. For a vertical MP4: `node scripts/render.mjs --w 1080 --h 1920 --fps 30 --dur 67`.
+
 ## Offline single file
 ```bash
 npm run offline   # → out/christmas-heritage-park.html (~8 MB): opens by double-click, no internet, music included

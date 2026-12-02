@@ -22,6 +22,8 @@ const Q = new URLSearchParams(location.search);
 const RENDER = Q.get('render') === '1';
 const DEBUG = Q.get('debug') === '1';
 const RM = !RENDER && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** portrait build (?portrait=1 or window.__PORTRAIT): a 9:16 frame — full screen on phones, a centred panel on wide screens */
+const PORTRAIT = !RENDER && (Q.get('portrait') === '1' || !!(window as any).__PORTRAIT);
 const PHONE = Q.get('tier') === 'phone' || (Q.get('tier') !== 'desktop' && Math.min(innerWidth, innerHeight) < 700);
 const $ = (id: string) => document.getElementById(id)!;
 if (RENDER) document.body.classList.add('render');
@@ -188,8 +190,16 @@ function pose(tt: number, clk: number) {
 
 /* ---------------- resize ---------------- */
 function resize() {
-  if (RENDER) { cssW = RW; cssH = RH; renderer.setPixelRatio(1); renderer.setSize(RW, RH, false); canvas.style.width = '100%'; canvas.style.height = '100%'; bar = barHeight(RH, true); }
-  else { cssW = innerWidth; cssH = innerHeight; renderer.setPixelRatio(DPR); renderer.setSize(cssW, cssH, false); bar = barHeight(cssH, false); }
+  if (RENDER) { cssW = RW; cssH = RH; renderer.setPixelRatio(1); renderer.setSize(RW, RH, false); canvas.style.width = '100%'; canvas.style.height = '100%'; bar = barHeight(RH, true, RW); }
+  else if (PORTRAIT) {
+    cssH = innerHeight; cssW = Math.min(innerWidth, Math.round(innerHeight * 9 / 16));
+    renderer.setPixelRatio(DPR); renderer.setSize(cssW, cssH, false);
+    Object.assign(canvas.style, { width: cssW + 'px', height: cssH + 'px', left: Math.round((innerWidth - cssW) / 2) + 'px' });
+    const panel = (id: string) => { const el = $(id); el.style.left = Math.round((innerWidth - cssW) / 2) + 'px'; el.style.right = 'auto'; el.style.width = cssW + 'px'; };
+    panel('bot'); bar = barHeight(cssH, false, cssW);
+  }
+  else { cssW = innerWidth; cssH = innerHeight; renderer.setPixelRatio(DPR); renderer.setSize(cssW, cssH, false); bar = barHeight(cssH, false, cssW); }
+  if (!RENDER) document.documentElement.style.setProperty('--bar', bar + 'px');
   post?.setSize(canvas.width, canvas.height);
 }
 addEventListener('resize', resize);
