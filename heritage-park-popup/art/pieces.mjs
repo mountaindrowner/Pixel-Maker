@@ -667,6 +667,7 @@ export function titleScroll() {
   f.font = a.font; f.textAlign = 'center'; f.fillStyle = '#fff'; f.fillText('Christmas', cx, 150);
   // line 3: at Heritage Park
   a.font = `italic 600 34px ${FI}`; a.fillStyle = '#FBECC4'; a.fillText('at Heritage Park', cx, 196);
+  f.font = a.font; f.fillText('at Heritage Park', cx, 196);
   // holly at the four corners
   holly(a, 70, 52, 1.1, 1); holly(a, W - 70, 52, 1.1, -1); holly(a, 70, 196, 1.0, 1); holly(a, W - 70, 196, 1.0, -1);
   p.foil = foil;

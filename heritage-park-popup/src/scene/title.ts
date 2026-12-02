@@ -2,12 +2,11 @@
 // scene and unrolls from the middle out between two crimson rollers, then a shimmer runs across the foil.
 import * as THREE from 'three';
 import type { AssetLoader, Outline } from '../core/assets';
-import { S, clamp01, ease } from '../core/timeline';
+import { S, clamp01, ease, TITLE_RISE, TITLE_UNROLL, TITLE_OPEN, TITLE_SHIMMER } from '../core/timeline';
 import { buildHalfGeometry } from './pieces';
 import { paperSet, tiled } from './materials';
 
 const u = (v: number) => v * S;
-export const TITLE_RISE = 4.95, TITLE_UNROLL = 5.75, TITLE_OPEN = 7.05, TITLE_SHIMMER = 7.4;
 const easeOutBack = (p: number, s = 1.25) => 1 + (s + 1) * (p - 1) ** 3 + s * (p - 1) ** 2;
 
 export class TitleScroll {
@@ -29,7 +28,9 @@ export class TitleScroll {
           .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.26, metalnessFactor);')
           .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
  float band = exp(-pow((vLX - uSweep) / ${u(26).toFixed(5)}, 2.0));
- totalEmissiveRadiance += vec3(1.0, 0.82, 0.5) * texture2D(metalnessMap, vMetalnessMapUv).b * band * uSweepAmp;`);
+ float lettering = texture2D(metalnessMap, vMetalnessMapUv).b;
+ totalEmissiveRadiance += vec3(1.0, 0.82, 0.5) * lettering * band * uSweepAmp;
+ totalEmissiveRadiance += diffuseColor.rgb * lettering * 0.55; // lettering glows softly so it reads from the back row`);
       };
       mat.customProgramCacheKey = () => 'titleclip' + (shimmer ? 's' : '');
     };
@@ -67,8 +68,8 @@ export class TitleScroll {
     this.group.visible = on;
     if (!on) return;
     const pr = clamp01((t - TITLE_RISE) / (TITLE_UNROLL - TITLE_RISE));
-    const y = 80 + (352 - 80) * easeOutBack(pr), zf = clamp01((pr - 0.45) / 0.55);
-    this.group.position.set(0, u(y), u(16 + 82 * zf * zf * (3 - 2 * zf)));
+    const y = 80 + (418 - 80) * easeOutBack(pr), zf = clamp01((pr - 0.45) / 0.55);
+    this.group.position.set(0, u(y), u(16 + 70 * zf * zf * (3 - 2 * zf)));
     this.group.rotation.x = -0.13 * zf;
     const po = ease(clamp01((t - TITLE_UNROLL) / (TITLE_OPEN - TITLE_UNROLL)));
     const half = 16 + (430 - 16) * po;

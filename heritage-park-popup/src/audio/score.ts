@@ -1,7 +1,7 @@
 // Audio (spec §8): the prototype's generative music box and paper SFX, ported to work on any
 // BaseAudioContext (live AudioContext or OfflineAudioContext for export). Randomness is seeded so
 // the export is repeatable.
-import { OPEN0, OPEN1, FIREWORK_T, rng } from '../core/timeline';
+import { OPEN0, OPEN1, FIREWORK_T, TITLE_RISE, TITLE_UNROLL, TITLE_OPEN, rng } from '../core/timeline';
 
 export interface Bus { ctx: BaseAudioContext; out: GainNode; noise: AudioBuffer; r: () => number }
 const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12);
@@ -73,10 +73,10 @@ export function sfx(B: Bus, T: number) {
   flap(B, T + OPEN1 - 0.05, 0.34); rustle(B, T + 3.6, 1.4, 0.04);
   FIREWORK_T.forEach((f) => pop(B, T + f));
   // the title scroll: rises (soft whoosh), unrolls (paper), opens (bright shimmer)
-  nz(B, T + 4.95, 0.8, 0.05, 'bandpass', 400, 2400, 0.9);
-  rustle(B, T + 5.75, 1.3, 0.06);
-  flap(B, T + 7.05, 0.2);
-  [86, 89, 91, 94, 98, 103].forEach((m, i) => bell(B, T + 7.05 + i * 0.05, m, 0.06, 1.6));
+  nz(B, T + TITLE_RISE, 0.8, 0.05, 'bandpass', 400, 2400, 0.9);
+  rustle(B, T + TITLE_UNROLL, TITLE_OPEN - TITLE_UNROLL, 0.06);
+  flap(B, T + TITLE_OPEN, 0.2);
+  [86, 89, 91, 94, 98, 103].forEach((m, i) => bell(B, T + TITLE_OPEN + i * 0.05, m, 0.06, 1.6));
 }
 /** recorded music.wav swapped in for the generative score */
 export function playBuffer(B: Bus, buf: AudioBuffer, T: number) { const s = B.ctx.createBufferSource(); s.buffer = buf; s.connect(B.out); s.start(T); }

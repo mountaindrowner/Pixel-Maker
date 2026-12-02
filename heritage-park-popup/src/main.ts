@@ -59,7 +59,7 @@ async function build() {
   // environment: a black room with two warm blobs where the candles are (for foil, brass and wax sheen)
   const pm = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene();
   envScene.background = new THREE.Color(0x020101);
-  for (const [x, y, z, s, k] of [[-0.9, 0.45, 0.6, 0.18, 1], [1.0, 0.38, 0.55, 0.15, 0.85], [0, 1.2, -1.4, 0.6, 0.06]] as const) {
+  for (const [x, y, z, s, k] of [[-0.9, 0.45, 0.6, 0.18, 1], [1.0, 0.38, 0.55, 0.15, 0.85], [0, 1.2, -1.4, 0.6, 0.06], [0.1, 1.4, 0.5, 0.5, 0.22]] as const) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(s, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.55, 0.22).multiplyScalar(12 * k) }));
     m.position.set(x, y, z); envScene.add(m);
   }
@@ -79,7 +79,7 @@ async function build() {
   // a warm light from up front (an off-screen lantern beside the camera): lights the faces of the
   // pieces and the banner, and throws the cut-outs' shadows back into the scene for depth
   frontLight = new THREE.SpotLight(0xffb86b, 1.7, 0, 0.5, 1.0, CANDLE_DECAY);
-  frontLight.position.set(-330 * S, 430 * S, 1250 * S); frontLight.target.position.set(0, 300 * S, 100 * S);
+  frontLight.position.set(-330 * S, 430 * S, 1250 * S); frontLight.target.position.set(0, 330 * S, 100 * S);
   frontLight.castShadow = true; frontLight.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048);
   frontLight.shadow.camera.near = 0.1; frontLight.shadow.camera.far = 2.5; frontLight.shadow.bias = -0.0003; frontLight.shadow.normalBias = 0.0002; frontLight.shadow.radius = 5;
   scene.add(frontLight, frontLight.target);
@@ -108,7 +108,10 @@ function pose(tt: number, clk: number) {
   candles.forEach((c) => c.update(clk, RM));
   dressing.update(clk, RM);
   title.update(tt, started);
-  frontLight.intensity = 1.7 * (0.94 + 0.06 * candles[0].f);
+  // the front light first rakes across the closed cover (so the foil reads from overhead), then swings to the scene
+  const aim = Math.min(1, Math.max(0, (tt - 2.5) / 3)), aimE = aim * aim * (3 - 2 * aim);
+  frontLight.target.position.set(254 * (1 - open) * S * (1 - aimE), (20 + 310 * aimE) * S, 100 * aimE * S);
+  frontLight.intensity = (1.7 + 0.9 * (1 - aimE)) * (0.94 + 0.06 * candles[0].f);
   const H = canvas.height, W = canvas.width, barPx = bar * (RENDER ? 1 : DPR);
   const inner = Math.max(1, H - 2 * barPx);
   const cp = cameraPose(started ? tt : 0, open, clk, RM, W / inner, H / inner);

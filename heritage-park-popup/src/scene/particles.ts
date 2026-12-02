@@ -1,6 +1,6 @@
 // Particles (spec §7.6) as closed-form functions of t, so live playback and frame export match exactly.
 import * as THREE from 'three';
-import { S, SPARKLE_T, FIREWORK_T, rng, lerp } from '../core/timeline';
+import { S, SPARKLE_T, FIREWORK_T, TITLE_OPEN, rng, lerp } from '../core/timeline';
 import { sA, cA } from '../core/fold';
 
 const VS = /* glsl */ `
@@ -82,9 +82,9 @@ export class Particles {
 
   update(t: number, clk: number, started: boolean, key: { pos: THREE.Vector3; f: number }, reduced: boolean) {
     // sparkle burst from the gutter at the crease mid-height
-    // two gold bursts: from the gutter as the pages lock (4.85 s), from the title as it opens (7.05 s)
+    // two gold bursts: from the gutter as the pages lock (4.85 s), from the title scroll as it opens
     this.sparks.forEach((p, i) => {
-      const second = i >= 90, T0 = second ? 7.05 : SPARKLE_T, O = second ? { x: 0, y: 470, z: 120 } : { x: 0, y: 96, z: 300 };
+      const second = i >= 90, T0 = second ? TITLE_OPEN : SPARKLE_T, O = second ? { x: 0, y: 540, z: 110 } : { x: 0, y: 96, z: 300 };
       const dt = t - T0, k = second ? 1.4 : 1;
       if (!started || dt < 0 || dt > p.life) { this.sparkle.set(i, 0, -999, 0, this.gold, 0, 0); return; }
       const a = 1 - dt / p.life;

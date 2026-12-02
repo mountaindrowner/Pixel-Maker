@@ -12,6 +12,8 @@ export const phiAt = (t: number) => Math.PI * (1 - openAt(t));
 export const camAt = (t: number) => ease(clamp01((t - 0.2) / 6.2));
 
 export const SPARKLE_T = 4.85;
+/** the title scroll: rises once the close-ups end and the camera pulls back, then unrolls */
+export const TITLE_RISE = 8.6, TITLE_UNROLL = 9.4, TITLE_OPEN = 10.7, TITLE_SHIMMER = 11.05;
 export const FIREWORK_T = [18.6, 19.25, 19.9, 20.8, 21.6];
 export const FLAP_T = Array.from({ length: 7 }, (_, k) => OPEN0 + (OPEN1 - OPEN0) * (0.55 + 0.065 * k));
 /** flash flare opacity (prototype: rises 4.2→4.8, decays to 7.2) */
