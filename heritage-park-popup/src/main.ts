@@ -35,7 +35,7 @@ renderer.toneMappingExposure = 1.3;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const RW = +(Q.get('w') || 1920), RH = +(Q.get('h') || 1080), FPS = +(Q.get('fps') || 60), DUR = +(Q.get('dur') || DURATION), START = +(Q.get('start') || 0);
-const DPR = RENDER ? 1 : Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 2);
+let DPR = RENDER ? 1 : Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 1.75);
 renderer.setPixelRatio(DPR);
 
 const scene = new THREE.Scene();
@@ -51,11 +51,14 @@ let cssW = innerWidth, cssH = innerHeight, bar = 0;
 
 /* ---------------- build ---------------- */
 async function build() {
-  const A = new AssetLoader('assets/', PHONE && !RENDER);
+  const A = new AssetLoader('assets/', RENDER ? '' : PHONE ? 'half/' : 'web/'); assets = A;
   const goText = $('goText'), go = $('go');
   A.onProgress = (p) => { const n = Math.round(p * 100); goText.textContent = `Preparing the book… ${n} %`; go.style.setProperty('--p', n + '%'); };
   await A.loadManifest();
-  await A.loadAll();
+  (window as any).__assets = A;
+  await A.loadCore();
+  // later spreads stream in while the first one plays (render mode waits for everything)
+  const rest = A.loadRest(); if (RENDER) await rest; else rest.catch((e) => console.warn('background load', e));
 
   // environment: a black room with two warm blobs where the candles are (for foil, brass and wax sheen)
   const pm = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene();
@@ -81,11 +84,11 @@ async function build() {
   // pieces and the banner, and throws the cut-outs' shadows back into the scene for depth
   frontLight = new THREE.SpotLight(0xffb86b, 1.7, 0, 0.5, 1.0, CANDLE_DECAY);
   frontLight.position.set(-330 * S, 430 * S, 1250 * S); frontLight.target.position.set(0, 330 * S, 100 * S);
-  frontLight.castShadow = true; frontLight.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048);
+  const SH = RENDER ? 2048 : 1024; frontLight.castShadow = true; frontLight.shadow.mapSize.set(SH, SH);
   frontLight.shadow.camera.near = 0.1; frontLight.shadow.camera.far = 2.5; frontLight.shadow.bias = -0.0003; frontLight.shadow.normalBias = 0.0002; frontLight.shadow.radius = 5;
   scene.add(frontLight, frontLight.target);
   pieces = new Pieces(A); scene.add(pieces.group);
-  CANDLES.forEach((d, i) => { const c = new Candle(A, d, i, PHONE ? 1024 : 2048, !PHONE || i === 0); candles.push(c); scene.add(c.group); });
+  CANDLES.forEach((d, i) => { const c = new Candle(A, d, i, RENDER ? 2048 : 1024, !PHONE || i === 0); candles.push(c); scene.add(c.group); });
   particles = new Particles(A.get(A.manifest.fx.sparkle), A.get(A.manifest.fx.glow), PHONE ? 40 : 70); scene.add(particles.group);
   const RQ = +(Q.get('quality') || 1); // render-mode quality: 1 = export defaults, 2 = slower/finer
   post = new Post(renderer, scene, camera, { dof: true, dofScale: PHONE ? 0.5 : RENDER ? (RQ > 1 ? 1 : 0.5) : 0.6, ao: !PHONE, aoHalf: !RENDER || RW > 2600, aoSamples: RENDER ? (RQ > 1 ? 16 : 10) : 8, msaa: PHONE ? 0 : 4 });
@@ -98,6 +101,35 @@ async function build() {
   (window as any).__ready = true;
 }
 let musicUrl: string | null = null;
+let assets: AssetLoader;
+
+/* ---------------- streaming: keep only the spreads that can be seen soon on the graphics card ---------------- */
+const resident = new Map<number, boolean>();
+function wantSpread(s: number, tt: number, nS: number) {
+  if (!started || tt < 0.01) return s === 1;
+  if (closeAt(tt) > 0) return s === nS;
+  const from = s === 1 ? -1 : TURNS[s - 2][0] - 4, to = s === nS ? Infinity : TURNS[s - 1][1] + 1;
+  return tt >= from && tt <= to;
+}
+function manageResidency(tt: number) {
+  if (RENDER) return;
+  const nS = TURNS.length + 1;
+  let uploads = 0;
+  for (let s = 1; s <= nS; s++) {
+    const want = wantSpread(s, tt, nS) && assets.spreadReady(s), is = resident.get(s) ?? false;
+    const texs = assets.spreadTextures.get(s); if (!texs) continue;
+    if (want && !is) {
+      // upload a few textures per frame rather than all at once, to avoid a hitch
+      for (const t of texs) { if ((t as any).__up) continue; if (uploads >= 2) break; renderer.initTexture(t); (t as any).__up = true; uploads++; }
+      if ([...texs].every((t) => (t as any).__up)) resident.set(s, true);
+    } else if (!want && is && !wantSpread(s, tt + 0.5, nS)) {
+      for (const t of texs) { t.dispose(); (t as any).__up = false; }
+      resident.set(s, false);
+    }
+    // a page print is drawn only once its texture is on the card (it is always covered by the open spread before that)
+    const show = !!resident.get(s); book.spreadMeshes[s - 1]?.forEach((m) => (m.visible = show));
+  }
+}
 
 /* ---------------- per-frame pose ---------------- */
 const keyPos = new THREE.Vector3();
@@ -115,6 +147,7 @@ function pose(tt: number, clk: number) {
   candles.forEach((c) => c.update(clk, RM));
   dressing.update(clk, RM);
   title.update(tt, started);
+  manageResidency(started ? tt : 0);
   // the front light first rakes across the closed cover (so the foil reads from overhead), then swings to the scene
   const aim = Math.min(1, Math.max(0, (tt - 2.5) / 3)), aimE = aim * aim * (3 - 2 * aim);
   const cl = started ? closeAt(tt) : 0;
@@ -136,7 +169,7 @@ function pose(tt: number, clk: number) {
 /* ---------------- resize ---------------- */
 function resize() {
   if (RENDER) { cssW = RW; cssH = RH; renderer.setPixelRatio(1); renderer.setSize(RW, RH, false); canvas.style.width = '100%'; canvas.style.height = '100%'; bar = barHeight(RH, true); }
-  else { cssW = innerWidth; cssH = innerHeight; renderer.setSize(cssW, cssH, false); bar = barHeight(cssH, false); }
+  else { cssW = innerWidth; cssH = innerHeight; renderer.setPixelRatio(DPR); renderer.setSize(cssW, cssH, false); bar = barHeight(cssH, false); }
   post?.setSize(canvas.width, canvas.height);
 }
 addEventListener('resize', resize);
@@ -192,17 +225,27 @@ $('fs').addEventListener('click', () => {
 });
 
 /* ---------------- live loop ---------------- */
+const slowWin = { t: 0, n: 0 };
 let dbg: HTMLElement | null = null, lastNow = performance.now(), fpsAvg = 60;
 if (DEBUG) { dbg = document.createElement('div'); dbg.id = 'dbg'; document.body.append(dbg); }
 function loop(now: number) {
   requestAnimationFrame(loop);
-  if (!ready) return;
+  if (!ready || (window as any).__pause) return; // __pause: test hook (lets downloads finish on GPU-less CI)
   const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now; fpsAvg = fpsAvg * 0.95 + (1 / Math.max(1e-3, dt)) * 0.05;
+  // adaptive quality: if the device can't keep up, render fewer pixels (checked every 2 s while playing)
+  if (started && !document.hidden) {
+    slowWin.t += dt; slowWin.n++;
+    if (slowWin.t > 2) {
+      const fps = slowWin.n / slowWin.t; slowWin.t = 0; slowWin.n = 0;
+      if (fps < 40 && DPR > 0.75) { DPR = Math.max(0.75, DPR - 0.25); resize(); }
+      if (fps < 30 && post.ao && post.ao.enabled !== false) post.ao.enabled = false;
+    }
+  }
   t = seekT ?? liveT();
   const clk = (now - t0Perf) / 1000;
   const { phi, fb } = pose(t, clk);
   post.render(dt); frameNo++;
-  if (dbg) dbg.textContent = `t ${t.toFixed(2)} s\nφ ${(phi * 180 / Math.PI).toFixed(1)}°\nelev ${(Math.asin(Math.min(1, fb.elevation)) * 180 / Math.PI).toFixed(1)}°\n${fpsAvg.toFixed(0)} fps  ${PHONE ? 'phone' : 'desktop'}`;
+  if (dbg) dbg.textContent = `t ${t.toFixed(2)} s\nφ ${(phi * 180 / Math.PI).toFixed(1)}°\nelev ${(Math.asin(Math.min(1, fb.elevation)) * 180 / Math.PI).toFixed(1)}°\n${fpsAvg.toFixed(0)} fps  ${PHONE ? 'phone' : 'desktop'}  dpr ${DPR}`;
 }
 let seekT: number | null = null;
 (window as any).__seek = (s: number) => { started = true; seekT = s; $('go').classList.add('gone'); };

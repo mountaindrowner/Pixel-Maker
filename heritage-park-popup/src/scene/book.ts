@@ -43,6 +43,8 @@ export class Book {
   cover = new THREE.Group();     // pivot at the gutter; rotation.z = −φ
   /** turning leaves: leaf k carries spread k's right page on its front and spread k+1's left page on its back */
   leaves: THREE.Group[] = [];
+  /** meshes printed with each spread's page art (index = spread − 1), hidden while that spread is unloaded */
+  spreadMeshes: THREE.Mesh[][] = [];
   spine!: THREE.Mesh;
   contact!: THREE.Mesh;
   table!: THREE.Mesh;
@@ -69,6 +71,7 @@ export class Book {
       if (bg.getAttribute('normal').getY(i) < -0.5) { const x = pA.getX(i) / S + (-254), z = pA.getZ(i) / S; uvA.setXY(i, -x / 508, 1 - (z + 328) / 656); }
     }
     uvA.needsUpdate = true;
+    this.spreadMeshes = pages.map(() => []); this.spreadMeshes[0].push(pageL); this.spreadMeshes[pages.length - 1].push(pageR);
     this.cover.add(pageL, blockL, boardL);
     this.group.add(this.cover);
     // ---------- leaves (thin boards) hinged at the gutter ----------
@@ -81,6 +84,7 @@ export class Book {
       const hidden = new THREE.MeshBasicMaterial({ visible: false });
       const edge = box(500, LEAF_T, 640, [edgeL, edgeL, hidden, hidden, edgeS, edgeS]); edge.position.set(u(250), -u(LEAF_T / 2), 0);
       for (const m of [front, back]) { m.receiveShadow = true; m.castShadow = true; }
+      this.spreadMeshes[k].push(front); this.spreadMeshes[k + 1].push(back);
       leaf.add(front, back, edge);
       this.leaves.push(leaf); this.group.add(leaf);
     }
