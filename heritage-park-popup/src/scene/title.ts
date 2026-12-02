@@ -69,7 +69,7 @@ export class TitleScroll {
     if (!on) return;
     const pr = clamp01((t - TITLE_RISE) / (TITLE_UNROLL - TITLE_RISE));
     // emerges from inside the closed book (the cover hides it until it clears), rises and comes forward
-    const y = -236 + (170 + 236) * easeOutBack(pr, 1.1), zf = clamp01((pr - 0.45) / 0.55);
+    const y = -236 + (205 + 236) * easeOutBack(pr, 1.1), zf = clamp01((pr - 0.45) / 0.55);
     this.group.position.set(u(254), u(y), u(-10 + 90 * zf * zf * (3 - 2 * zf)));
     this.group.rotation.x = -0.13 * zf;
     const po = ease(clamp01((t - TITLE_UNROLL) / (TITLE_OPEN - TITLE_UNROLL)));
