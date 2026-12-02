@@ -63,8 +63,9 @@ export class Particles {
     const fx = [0.3, 0.68, 0.5, 0.2, 0.8];
     FIREWORK_T.forEach((t0, i) => {
       const parts: FwPart[] = [];
-      for (let j = 0; j < 80; j++) { const a = (j / 80) * Math.PI * 2 + r() * 0.05, v = 55 + r() * 55; parts.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.4 + r() * 0.8, s: 4 + r() * 4 }); }
-      const x = lerp(-300, 300, fx[i]), y = 380 * (1 - (0.24 + 0.1 * (i % 2)));
+      for (let j = 0; j < 80; j++) { const a = (j / 80) * Math.PI * 2 + r() * 0.05, v = 90 + r() * 80; parts.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.4 + r() * 0.8, s: 4 + r() * 4 }); }
+      // bursts in the dark of the room behind and above the closed book and its title scroll
+      const x = 254 + lerp(-620, 620, fx[i]), y = 520 + 90 * (i % 2);
       this.fw.push({ x, y, t0, col: new THREE.Color(cols[i][0] / 255, cols[i][1] / 255, cols[i][2] / 255).multiplyScalar(1.7), parts });
     });
     for (let i = 0; i < moteCount; i++) {
@@ -84,7 +85,7 @@ export class Particles {
     // sparkle burst from the gutter at the crease mid-height
     // two gold bursts: from the gutter as the pages lock (4.85 s), from the title scroll as it opens
     this.sparks.forEach((p, i) => {
-      const second = i >= 90, T0 = second ? TITLE_OPEN : SPARKLE_T, O = second ? { x: 0, y: 540, z: 110 } : { x: 0, y: 96, z: 300 };
+      const second = i >= 90, T0 = second ? TITLE_OPEN : SPARKLE_T, O = second ? { x: 254, y: 290, z: 110 } : { x: 0, y: 96, z: 300 };
       const dt = t - T0, k = second ? 1.4 : 1;
       if (!started || dt < 0 || dt > p.life) { this.sparkle.set(i, 0, -999, 0, this.gold, 0, 0); return; }
       const a = 1 - dt / p.life;
@@ -96,14 +97,13 @@ export class Particles {
     this.fw.forEach((b, bi) => {
       const dt = t - b.t0;
       const on = started && dt >= 0 && dt < 2.3;
-      this.flashes.set(bi, b.x, b.y, this.skyZ(b.x) + 16, b.col, 26, on ? Math.max(0, 1 - dt / 0.2) * 0.55 : 0);
+      this.flashes.set(bi, b.x, b.y, -260, b.col, 40, on ? Math.max(0, 1 - dt / 0.2) * 0.55 : 0);
       for (const p of b.parts) {
         if (!on || dt > p.life) { this.fireworks.set(n++, 0, -999, 0, b.col, 0, 0); continue; }
         const a = 1 - dt / p.life, x = b.x + ballistic(p.vx, 0, 1.2, dt), y = b.y + ballistic(p.vy, -70, 1.2, dt);
         const tw = 0.75 + 0.25 * Math.sin(dt * 40 + p.vx);
         // keep the burst printed inside the sky's arch (top edge: 12 u margin + parabola)
-        const lx = Math.abs(x) / sA, top = 380 - (12 + (lx / 380) ** 2 * 116) - 8, clip = Math.max(0, Math.min(1, (top - y) / 10));
-        this.fireworks.set(n++, x, y, this.skyZ(x) + 12, b.col, p.s * 1.3 * (0.6 + a * 0.6), Math.min(1, a * 1.3) * tw * clip);
+        this.fireworks.set(n++, x, y, -260, b.col, p.s * 2.0 * (0.6 + a * 0.6), Math.min(1, a * 1.3) * tw);
       }
     });
     this.fireworks.flush(); this.flashes.flush();

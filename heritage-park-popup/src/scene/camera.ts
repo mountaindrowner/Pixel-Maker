@@ -3,7 +3,7 @@
 // sideways drift and a rack focus to the church → tilt up for the fireworks → gentle pull-back.
 // Every channel is a smooth Hermite spline in t, plus layered handheld noise in clk.
 import * as THREE from 'three';
-import { S, lerp, clamp01, noise1 } from '../core/timeline';
+import { S, lerp, clamp01, noise1, TURNS, CLOSE0, CLOSE1, TITLE_OPEN } from '../core/timeline';
 
 const DEG = Math.PI / 180;
 export const DESIGN_ASPECT = 1060 / 720;
@@ -18,36 +18,38 @@ export function barHeight(cssH: number, render: boolean) {
 export interface CamPose { pos: THREE.Vector3; target: THREE.Vector3; roll: number; fov: number; focus: THREE.Vector3 }
 
 // shot keys: t (s), azimuth (deg, + = camera to the right), elevation (deg), distance (u), target y, target z, target x offset (u)
-// spread 1  0–1 overhead cover · 1–5 pull back as it opens · 5–8 close-ups left → church → right
-// turn 1    8.9–12.3 pull back to watch the page turn
-// spread 2  12.6–16 close-ups: jewelry → thrift rack → bakery
-// turn 2    16.8–19.9
-// spread 3  20.4–23.3 close-ups: 550 Pizzeria → diners → LaFe
-// finale    24.3–25.4 zoom out wide as the title scroll rises and unrolls; fireworks; gentle pull-back
-const KEYS: [number, number, number, number, number, number, number][] = [
-  [0.0, 0, 84, 1300, 0, 0, 0],
-  [1.0, 0, 81, 1250, 0, 0, 0],
-  [3.0, -4, 52, 980, 60, 90, 0],
-  [4.9, -12, 26, 760, 140, 150, -230],
-  [6.4, -2, 18, 690, 175, 130, -20],
-  [7.8, 10, 19, 720, 150, 160, 220],
-  [8.9, 4, 26, 1150, 120, 90, 0],
-  [10.9, -6, 31, 1260, 110, 80, 0],
-  [12.6, -12, 20, 740, 140, 150, -230],
-  [14.2, 0, 17, 690, 150, 150, 0],
-  [15.8, 12, 19, 740, 140, 160, 230],
-  [16.8, 6, 27, 1150, 120, 90, 0],
-  [18.6, 6, 31, 1260, 110, 80, 0],
-  [20.4, -12, 18, 760, 140, 150, -240],
-  [22.0, 0, 16, 700, 140, 170, 0],
-  [23.3, 12, 18, 760, 140, 150, 240],
-  [24.3, 6, 16, 1100, 240, 110, 100],
-  [25.4, 0, 13, 1530, 345, 60, 0],
-  [29.0, 3, 12, 1460, 335, 65, 0],
-  [31.0, 2, 13, 1480, 340, 55, 0],
-  [34.0, -2, 12.5, 1520, 330, 55, 0],
-  [44.0, -5, 12.5, 1540, 328, 55, 0],
-];
+// Spread 1: overhead cover → pull back as it opens → close-ups left / church / right.
+// Every page turn: pull back to watch the leaf turn, then glide left → centre → right across the new spread.
+// The band gets a longer pass, then the camera rises as the book closes and tilts up as the scroll emerges.
+type Key = [number, number, number, number, number, number, number];
+const KEYS: Key[] = (() => {
+  const k: Key[] = [
+    [0.0, 0, 84, 1300, 0, 0, 0],
+    [1.0, 0, 81, 1250, 0, 0, 0],
+    [3.0, -4, 52, 980, 60, 90, 0],
+    [4.9, -12, 26, 760, 140, 150, -230],
+    [6.4, -2, 18, 690, 175, 130, -20],
+    [7.8, 10, 19, 720, 150, 160, 220],
+  ];
+  TURNS.forEach(([a, b], n) => {
+    const next = TURNS[n + 1]?.[0] ?? 0, last = n === TURNS.length - 1;
+    k.push([a - 0.7, 6, 27, 1150, 120, 90, 0], [a + 1.3, -6, 31, 1260, 110, 80, 0]);
+    k.push([b + 0.3, -12, 19, 740, 140, 150, -230]);
+    if (!last) { k.push([(b + next) / 2, 0, 17, 690, 150, 150, 0], [next - 1.6, 12, 19, 740, 140, 160, 230]); }
+    else {
+      k.push([b + 3.0, -2, 15, 720, 160, 150, -60], [b + 6.0, 8, 15, 720, 160, 150, 140], [b + 9.0, 14, 18, 760, 150, 160, 240], [b + 11.8, 0, 16, 1200, 190, 70, 0]);
+    }
+  });
+  k.push(
+    [CLOSE0 + 1.2, 0, 26, 1350, 90, 30, 0],
+    [CLOSE1 + 0.3, 0, 28, 1300, 60, 40, 0],
+    [TITLE_OPEN, 0, 15, 1480, 250, 40, 0],
+    [TITLE_OPEN + 3.5, 2, 15, 1430, 255, 40, 0],
+    [TITLE_OPEN + 7, -2, 16, 1500, 250, 40, 0],
+    [TITLE_OPEN + 20, -4, 16, 1520, 250, 40, 0],
+  );
+  return k;
+})();
 
 /** Catmull-Rom tangents on non-uniform keys, cubic Hermite between them */
 function spline(t: number, ch: number) {

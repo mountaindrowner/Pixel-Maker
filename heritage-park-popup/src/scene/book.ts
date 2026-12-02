@@ -118,6 +118,7 @@ export class Book {
 
   update(phi: number, open: number, leafAngles: number[] = []) {
     this.cover.rotation.z = -phi;
+    this.cover.position.y = u(this.leaves.length * (LEAF_T + 0.15) * (phi / Math.PI));
     this.leaves.forEach((leaf, k) => {
       const th = leafAngles[k] ?? 0;
       leaf.rotation.z = th; leaf.position.y = u(leafHeight(k, th, this.leaves.length));

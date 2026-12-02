@@ -70,6 +70,11 @@ function figure(p, x, B, H, o = {}) {
     if (it === 'hanger') { strokePath(a, `M${ix},${iy}l0,-4M${ix - 10 * k},${iy + 4 * k}L${ix},${iy}L${ix + 10 * k},${iy + 4 * k}`, '#8E93A3', 1.2 * k); fillPath(a, `M${ix - 10 * k},${iy + 4 * k}h${20 * k}l${3 * k},${26 * k}h${-26 * k}Z`, o.hangerCol ?? '#3F6FA8'); }
     if (it === 'necklace') { strokePath(a, `M${ix - 7 * k},${iy - 2 * k}Q${ix},${iy + 10 * k} ${ix + 7 * k},${iy - 2 * k}`, GOLD, 1.2 * k); ellipse(a, ix, iy + 6 * k, 2.4 * k, 2.4 * k, '#5AC8F0'); p.light(ix, iy + 6 * k, 1.2 * k, '#BFF0FF', { strength: 0.7 }); }
     if (it === 'concha') { ellipse(a, ix, iy - 3 * k, 8 * k, 5 * k, '#F4A6B8'); strokePath(a, `M${ix - 6 * k},${iy - 3 * k}h${12 * k}M${ix},${iy - 7 * k}v${8 * k}`, '#E07A92', 0.8 * k); }
+    if (it === 'ring') { strokePath(a, `M${ix + 6 * k},${iy - 14 * k}a${6 * k},${3 * k} 0 1,0 0.1,0`, o.ringCol ?? '#E84A6A', 2 * k); }
+    if (it === 'beanbag') rrect(a, ix - 4 * k, iy - 9 * k, 9 * k, 8 * k, 2 * k, o.bagCol ?? '#C8202E');
+    if (it === 'carrot') fillPath(a, `M${ix},${iy - 2 * k}l${12 * k},${-3 * k}l${-12 * k},${-3 * k}Z`, '#E8742A');
+    if (it === 'songbook') { fillPath(a, `M${ix - 9 * k},${iy - 6 * k}l${9 * k},${-3 * k}l${9 * k},${3 * k}v${12 * k}l${-9 * k},${-3 * k}l${-9 * k},${3 * k}Z`, '#B3202E'); strokePath(a, `M${ix},${iy - 9 * k}v${12 * k}`, GOLD, 0.8 * k); }
+    if (it === 'candle') { rect(a, ix - 2 * k, iy - 12 * k, 4 * k, 12 * k, '#F4EEDF'); p.light(ix, iy - 15 * k, 2 * k, '#FFD27A', { shape: `M${ix},${iy - 20 * k}q${3 * k},${4 * k} 0,${6 * k}q${-3 * k},${-2 * k} 0,${-6 * k}Z` }); }
     if (it === 'balloon') { strokePath(a, `M${ix},${iy}Q${ix + 6 * k},${iy - 30 * k} ${ix + 2 * k},${iy - 48 * k}`, '#E9DCC0', 0.8); ellipse(a, ix + 2 * k, iy - 58 * k, 9 * k, 11 * k, o.balloonCol ?? '#D8303C'); ellipse(a, ix - 1 * k, iy - 62 * k, 2.5 * k, 3.5 * k, 'rgba(255,255,255,.45)'); }
   };
   item(o.itemL, hL); item(o.itemR, hR);
@@ -348,6 +353,8 @@ export function groundTrucks() {
   x.beginPath(); x.roundRect(26, 26, W - 52, H - 52, 3); x.strokeStyle = 'rgba(201,163,90,.6)'; x.lineWidth = 1.5; x.stroke();
   gouache(c, 23, 0.7); return c;
 }
+
+export { figure, tent, nightArch, canopyLine, SKIN, HAIR };
 
 export const SPREAD_PIECES = [
   { id: 'm_backdrop', spread: 2, fn: mBackdrop, wR: 390, h: 360, y0: 360 },

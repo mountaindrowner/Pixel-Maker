@@ -1,7 +1,7 @@
 // Audio (spec §8): the prototype's generative music box and paper SFX, ported to work on any
 // BaseAudioContext (live AudioContext or OfflineAudioContext for export). Randomness is seeded so
 // the export is repeatable.
-import { OPEN0, OPEN1, FIREWORK_T, TITLE_RISE, TITLE_UNROLL, TITLE_OPEN, TURNS, BARS, rng } from '../core/timeline';
+import { OPEN0, OPEN1, FIREWORK_T, TITLE_RISE, TITLE_UNROLL, TITLE_OPEN, TURNS, BAR, CAROL_BARS, BAND_T, RESOLVE_T, CLOSE0, CLOSE1, rng } from '../core/timeline';
 
 export interface Bus { ctx: BaseAudioContext; out: GainNode; noise: AudioBuffer; r: () => number }
 const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12);
@@ -43,22 +43,45 @@ function jingle(B: Bus, t: number, v: number) { for (let k = 0; k < 4; k++) nz(B
 function boom(B: Bus, t: number, v: number) { const o = B.ctx.createOscillator(), g = B.ctx.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.9); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6); o.connect(g); g.connect(B.out); o.start(t); o.stop(t + 1.7); }
 function pop(B: Bus, t: number) { nz(B, t, 0.35, 0.08, 'lowpass', 2500, 300); bell(B, t + 0.05, 96 + Math.floor(B.r() * 5), 0.05, 1.2); }
 
-/** music box Carol of the Bells ostinato: G minor, 3/4, bar 1.08 s, resolves to G major at T + 18.6 */
+/** Carol of the Bells (G minor, 3/4, bar 1.08 s) through the first five spreads, then the band plays
+ *  We Wish You a Merry Christmas (G major, same tempo) and resolves as the title scroll opens.
+ *  Both melodies are traditional and in the public domain. */
 export function score(B: Bus, T: number) {
   nz(B, T + 0.2, 2.4, 0.1, 'bandpass', 300, 3200, 0.8);
   pad(B, T, [55, 58, 62], 1.3, 0.026);
   [67, 70, 74, 79, 82, 86, 91].forEach((m, i) => bell(B, T + 0.15 + i * 0.07, m, 0.11, 2.2));
-  const T0 = T + 1.32, Bar = 1.08, q = Bar / 3, ch = [[55, 58, 62], [53, 58, 62], [51, 55, 58], [50, 54, 57]], bs = [43, 41, 39, 38];
-  // 24 bars: ostinato → top line → octave lift → full → a gentler verse for the market → full finale
-  for (let i = 0; i < BARS; i++) {
-    const tb = T0 + i * Bar, c = i % 4, up = (i >= 8 && i < 12) || i >= 20;
-    const lvl = i >= 20 ? 0.042 : i >= 16 ? 0.034 : i >= 12 ? 0.04 : i >= 4 ? 0.032 : 0.026;
-    pad(B, tb, ch[c], Bar - 0.1, lvl); bass(B, tb, bs[c], Bar * 0.95, 0.2);
-    ([[0, 70, 0.16], [q, 69, 0.12], [q * 1.5, 70, 0.12], [q * 2, 67, 0.15]] as const).forEach(([o, m, v]) => { bell(B, tb + o, m, v, 1.8); if (up) bell(B, tb + o, m + 12, v * 0.45, 1.4); });
-    if (i >= 4) { const top = (up ? [82, 81, 79, 78] : [74, 72, 70, 69])[c]; bell(B, tb, top, 0.2, 3.2); bell(B, tb, top - 12, 0.07, 2.4); for (let k = 0; k < 3; k++) jingle(B, tb + k * q, i >= 20 || (i >= 12 && i < 16) ? 0.07 : 0.04); }
+  const T0 = T + 1.32, Bar = BAR, q = Bar / 3, ch = [[55, 58, 62], [53, 58, 62], [51, 55, 58], [50, 54, 57]], bs = [43, 41, 39, 38];
+  // sections of 4 bars: 0 ostinato · 1 top line · 2 octave lift · 3 full · 4 gentle · 5 top · 6 lift · 7 full · 8 gentle · 9 full
+  for (let i = 0; i < CAROL_BARS; i++) {
+    const tb = T0 + i * Bar, c = i % 4, sec = Math.floor(i / 4);
+    const up = sec === 2 || sec === 6 || sec === 9, full = sec === 3 || sec === 7 || sec === 9, gentle = sec === 4 || sec === 8;
+    pad(B, tb, ch[c], Bar - 0.1, full ? 0.04 : gentle ? 0.028 : 0.032); bass(B, tb, bs[c], Bar * 0.95, gentle ? 0.14 : 0.2);
+    ([[0, 70, 0.16], [q, 69, 0.12], [q * 1.5, 70, 0.12], [q * 2, 67, 0.15]] as const).forEach(([o, m, v]) => { bell(B, tb + o, m, v, 1.8); if (up || full) bell(B, tb + o, m + 12, v * 0.45, 1.4); });
+    if (sec >= 1 && !gentle) { const top = (up ? [82, 81, 79, 78] : [74, 72, 70, 69])[c]; bell(B, tb, top, 0.2, 3.2); bell(B, tb, top - 12, 0.07, 2.4); for (let k = 0; k < 3; k++) jingle(B, tb + k * q, full ? 0.07 : 0.04); }
+    if (gentle) bell(B, tb, [74, 72, 70, 69][c], 0.1, 3.2);
   }
   boom(B, T + 4.9, 0.28); [86, 89, 91, 94, 98].forEach((m, i) => bell(B, T + 4.85 + i * 0.045, m, 0.05, 1.4));
-  const TE = T0 + BARS * Bar; bass(B, TE, 43, 4.5, 0.26); pad(B, TE, [55, 59, 62, 67], 4, 0.045); boom(B, TE, 0.45);
+  // ---- the band: We Wish You a Merry Christmas ----
+  const T1 = T + BAND_T, beat = q;
+  boom(B, T1, 0.22); [62, 67, 71, 74, 79, 83, 86].forEach((m, i) => bell(B, T1 - 0.5 + i * 0.05, m, 0.08, 2));
+  const mel: [number, number][][] = [
+    [[79, 1], [79, 0.5], [81, 0.5], [79, 0.5], [78, 0.5]], [[76, 1], [72, 1], [76, 1]], [[81, 1], [81, 0.5], [83, 0.5], [81, 0.5], [79, 0.5]], [[78, 1], [74, 1], [74, 1]],
+    [[83, 1], [83, 0.5], [84, 0.5], [83, 0.5], [81, 0.5]], [[79, 1], [76, 1], [74, 0.5], [74, 0.5]], [[76, 1], [81, 1], [78, 1]], [[79, 2], [74, 1]],
+    [[79, 1], [79, 1], [79, 1]], [[78, 2], [78, 1]], [[79, 1], [78, 1], [76, 1]], [[74, 2], [81, 1]],
+    [[83, 1], [81, 1], [79, 1]], [[86, 1], [74, 1], [74, 0.5], [74, 0.5]], [[76, 1], [81, 1], [78, 1]], [[79, 3]],
+  ];
+  const G = [55, 59, 62], C = [52, 55, 60], A7 = [55, 57, 61], D = [54, 57, 62], B7 = [54, 59, 63], Em = [52, 55, 59], D7 = [54, 57, 60], Bm = [54, 59, 62];
+  const chords = [G, C, A7, D, B7, Em, D7, G, G, D, Em, D, G, Bm, D7, G], roots = [43, 48, 45, 50, 47, 40, 50, 43, 43, 50, 40, 50, 43, 47, 50, 43];
+  bell(B, T1 - beat, 74, 0.17, 1.6); // pickup "We"
+  mel.forEach((bar, i) => {
+    const tb = T1 + i * Bar; let o = 0;
+    for (const [m, d] of bar) { bell(B, tb + o * beat, m, 0.18, 1.6 + d * 0.5); bell(B, tb + o * beat, m - 12, 0.06, 1.4); o += d; }
+    if (i < 15) pad(B, tb, chords[i], Bar - 0.1, 0.036); bass(B, tb, roots[i], Bar * 0.6, 0.18); bass(B, tb + 2 * beat, roots[i] + 7, Bar * 0.3, 0.1);
+    for (let k = 0; k < 3; k++) jingle(B, tb + k * beat, k === 0 ? 0.08 : 0.05);
+    if (i % 2 === 1) boom(B, tb, 0.06);
+  });
+  // ---- resolution: G major as the title scroll opens ----
+  const TE = T + RESOLVE_T; bass(B, TE, 43, 4.5, 0.26); pad(B, TE, [55, 59, 62, 67], 4, 0.045); boom(B, TE, 0.45);
   [67, 71, 74, 79, 83, 86, 91].forEach((m, i) => bell(B, TE + i * 0.06, m, 0.13, 3)); bell(B, TE + 0.5, 79, 0.22, 5); bell(B, TE + 0.5, 91, 0.07, 4.5);
   for (let k = 0; k < 6; k++) jingle(B, TE + k * 0.09, 0.05);
 }
@@ -75,6 +98,8 @@ export function sfx(B: Bus, T: number) {
   flap(B, T + OPEN1 - 0.05, 0.34); rustle(B, T + 3.6, 1.4, 0.04);
   FIREWORK_T.forEach((f) => pop(B, T + f));
   // page turns: a lift, a sweep of paper, and the soft slap of the leaf landing
+  // the book closing: a big paper sweep and the heavy thump of the boards
+  rustle(B, T + CLOSE0, CLOSE1 - CLOSE0, 0.06); flap(B, T + CLOSE1 - 0.05, 0.4); boom(B, T + CLOSE1, 0.2);
   for (const [a, b] of TURNS) { rustle(B, T + a, b - a, 0.045); nz(B, T + a + (b - a) * 0.35, (b - a) * 0.5, 0.06, 'bandpass', 600, 2600, 0.7); flap(B, T + b - 0.05, 0.22); }
   // the title scroll: rises (soft whoosh), unrolls (paper), opens (bright shimmer)
   nz(B, T + TITLE_RISE, 0.8, 0.05, 'bandpass', 400, 2400, 0.9);

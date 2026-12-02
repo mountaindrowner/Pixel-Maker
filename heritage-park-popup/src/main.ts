@@ -4,7 +4,7 @@
 import '@fontsource/cormorant-garamond/600-italic.css';
 import * as THREE from 'three';
 import { AssetLoader } from './core/assets';
-import { S, openAt, phiAt, camAt, flareAt, DURATION, leafAt, TURNS } from './core/timeline';
+import { S, openAt, phiAt, camAt, flareAt, DURATION, leafAt, TURNS, closeAt } from './core/timeline';
 import { leafHeight, LEAF_T } from './scene/book';
 import { Book } from './scene/book';
 import { Pieces } from './scene/pieces';
@@ -110,14 +110,16 @@ function pose(tt: number, clk: number) {
   const heights = Array.from({ length: nL + 1 }, (_, s) => ({
     right: s < nL ? lh(s) : 0, left: s === 0 ? 0 : lh(s - 1) + LEAF_T, pivot: s < nL ? lh(s) : 0,
   }));
-  const fb = pieces.update(phi, leaves, heights);
+  const closing = started && closeAt(tt) > 0;
+  const fb = pieces.update(phi, leaves, heights, closing);
   candles.forEach((c) => c.update(clk, RM));
   dressing.update(clk, RM);
   title.update(tt, started);
   // the front light first rakes across the closed cover (so the foil reads from overhead), then swings to the scene
   const aim = Math.min(1, Math.max(0, (tt - 2.5) / 3)), aimE = aim * aim * (3 - 2 * aim);
-  frontLight.target.position.set(254 * (1 - open) * S * (1 - aimE), (20 + 310 * aimE) * S, 100 * aimE * S);
-  frontLight.intensity = (1.7 + 0.9 * (1 - aimE)) * (0.94 + 0.06 * candles[0].f);
+  const cl = started ? closeAt(tt) : 0;
+  frontLight.target.position.set(254 * (1 - open) * S * (1 - aimE), (20 + 310 * aimE - 120 * cl) * S, 100 * aimE * (1 - cl) * S);
+  frontLight.intensity = (1.7 + 0.9 * (1 - aimE) + 0.6 * cl) * (0.94 + 0.06 * candles[0].f);
   const H = canvas.height, W = canvas.width, barPx = bar * (RENDER ? 1 : DPR);
   const inner = Math.max(1, H - 2 * barPx);
   const cp = cameraPose(started ? tt : 0, open, clk, RM, W / inner, H / inner);

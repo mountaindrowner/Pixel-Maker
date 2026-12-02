@@ -5,7 +5,8 @@ import fs from 'fs';
 import path from 'path';
 import { PIECES as P1 } from '../art/pieces.mjs';
 import { SPREAD_PIECES } from '../art/spreads.mjs';
-const PIECES = [...P1.map((p) => ({ ...p, spread: 1 })), ...SPREAD_PIECES];
+import { SPREAD_PIECES_2 } from '../art/spreads2.mjs';
+const PIECES = [...P1.map((p) => ({ ...p, spread: 1 })), ...SPREAD_PIECES, ...SPREAD_PIECES_2];
 
 const M = 'art/masters', O = 'public/assets';
 fs.mkdirSync(`${O}/half`, { recursive: true });
@@ -44,6 +45,7 @@ fs.writeFileSync(`${O}/title_scroll_outline.json`, fs.readFileSync(`${M}/title_s
 man.cardBack = await conv('card_back.png', 'card_back.webp', { q: 88 });
 man.pages = await conv('page_spread.png', 'page_spread.webp', { q: 90 });
 man.spreadPages = [man.pages, await conv('page_spread_2.png', 'page_spread_2.webp', { q: 90 }), await conv('page_spread_3.png', 'page_spread_3.webp', { q: 90 })];
+for (const n of [4, 5, 6]) man.spreadPages.push(await conv(`page_spread_${n}.png`, `page_spread_${n}.webp`, { q: 90 }));
 man.cover = {
   albedo: await conv('cover_albedo.png', 'cover_albedo.webp', { q: 90 }),
   foil: await conv('cover_foil_mask.png', 'cover_foil_mask.webp', { q: 92 }),

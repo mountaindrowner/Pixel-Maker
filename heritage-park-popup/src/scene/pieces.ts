@@ -81,12 +81,12 @@ export class Pieces {
    * front (same dihedral as a closing cover, rotated about the gutter by the leaf angle) and opens the
    * next spread on its back (φ = π − leaf angle).
    */
-  update(phi: number, leaves: number[] = [], heights: { right: number; left: number; pivot: number }[] = []) {
+  update(phi: number, leaves: number[] = [], heights: { right: number; left: number; pivot: number }[] = [], closing_ = false) {
     const nS = leaves.length + 1;
     let fbOut = foldBasis(phi);
     for (let s = 1; s <= nS; s++) {
       const closing = leaves[s - 1] ?? 0, opening = s === 1 ? phi : Math.PI - (leaves[s - 2] ?? 0);
-      const visible = opening < Math.PI - 0.004 && closing < Math.PI - 0.004;
+      const visible = opening < Math.PI - 0.004 && closing < Math.PI - 0.004 && !(closing_ && s < nS);
       const hgt = heights[s - 1] ?? { right: 0, left: 0, pivot: 0 };
       let fb, M = new THREE.Matrix4();
       if (closing > 1e-4) { fb = foldBasis(closing); M.makeRotationZ(closing).premultiply(new THREE.Matrix4().makeTranslation(0, hgt.pivot * S, 0)); }

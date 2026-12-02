@@ -141,6 +141,104 @@
       "albedo": "piece_t_diners.webp",
       "emissive": null,
       "outline": "piece_t_diners_outline.json"
+    },
+    {
+      "id": "d_backdrop",
+      "spread": 4,
+      "wR": 390,
+      "h": 360,
+      "y0": 360,
+      "albedo": "piece_d_backdrop.webp",
+      "emissive": "piece_d_backdrop_emissive.webp",
+      "twinkle": "piece_d_backdrop_twinkle.png",
+      "outline": "piece_d_backdrop_outline.json"
+    },
+    {
+      "id": "d_bounce",
+      "spread": 4,
+      "wR": 420,
+      "h": 240,
+      "y0": 425,
+      "albedo": "piece_d_bounce.webp",
+      "emissive": "piece_d_bounce_emissive.webp",
+      "twinkle": "piece_d_bounce_twinkle.png",
+      "outline": "piece_d_bounce_outline.json"
+    },
+    {
+      "id": "d_front",
+      "spread": 4,
+      "wR": 400,
+      "h": 150,
+      "y0": 495,
+      "albedo": "piece_d_front.webp",
+      "emissive": null,
+      "outline": "piece_d_front_outline.json"
+    },
+    {
+      "id": "p_backdrop",
+      "spread": 5,
+      "wR": 390,
+      "h": 360,
+      "y0": 360,
+      "albedo": "piece_p_backdrop.webp",
+      "emissive": "piece_p_backdrop_emissive.webp",
+      "twinkle": "piece_p_backdrop_twinkle.png",
+      "outline": "piece_p_backdrop_outline.json"
+    },
+    {
+      "id": "p_play",
+      "spread": 5,
+      "wR": 420,
+      "h": 240,
+      "y0": 425,
+      "albedo": "piece_p_play.webp",
+      "emissive": "piece_p_play_emissive.webp",
+      "twinkle": "piece_p_play_twinkle.png",
+      "outline": "piece_p_play_outline.json"
+    },
+    {
+      "id": "p_games",
+      "spread": 5,
+      "wR": 400,
+      "h": 160,
+      "y0": 492,
+      "albedo": "piece_p_games.webp",
+      "emissive": "piece_p_games_emissive.webp",
+      "twinkle": "piece_p_games_twinkle.png",
+      "outline": "piece_p_games_outline.json"
+    },
+    {
+      "id": "b_backdrop",
+      "spread": 6,
+      "wR": 390,
+      "h": 360,
+      "y0": 360,
+      "albedo": "piece_b_backdrop.webp",
+      "emissive": "piece_b_backdrop_emissive.webp",
+      "twinkle": "piece_b_backdrop_twinkle.png",
+      "outline": "piece_b_backdrop_outline.json"
+    },
+    {
+      "id": "b_band",
+      "spread": 6,
+      "wR": 420,
+      "h": 245,
+      "y0": 425,
+      "albedo": "piece_b_band.webp",
+      "emissive": "piece_b_band_emissive.webp",
+      "twinkle": "piece_b_band_twinkle.png",
+      "outline": "piece_b_band_outline.json"
+    },
+    {
+      "id": "b_crowd",
+      "spread": 6,
+      "wR": 400,
+      "h": 150,
+      "y0": 498,
+      "albedo": "piece_b_crowd.webp",
+      "emissive": "piece_b_crowd_emissive.webp",
+      "twinkle": "piece_b_crowd_twinkle.png",
+      "outline": "piece_b_crowd_outline.json"
     }
   ],
   "materials": {
@@ -186,7 +284,10 @@
   "spreadPages": [
     "page_spread.webp",
     "page_spread_2.webp",
-    "page_spread_3.webp"
+    "page_spread_3.webp",
+    "page_spread_4.webp",
+    "page_spread_5.webp",
+    "page_spread_6.webp"
   ],
   "cover": {
     "albedo": "cover_albedo.webp",
