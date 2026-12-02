@@ -77,13 +77,18 @@ export function dBounce() {
   // ---- petting zoo (right): fence, hay, goat, sheep, pony, bunny, kids ----
   const zx = 500;
   hay(a, zx + 30, base - 2, 46, 24); hay(a, zx + 300, base - 2, 46, 24);
-  fence(p, zx - 10, zx + 330, base - 120, base - 84, '#8E5A34');
-  a.font = `700 12px ${FC}`; rrect(a, zx + 110, base - 150, 100, 20, 3, '#F6ECD6'); a.textAlign = 'center'; a.fillStyle = '#5A3A20'; a.fillText('Petting Zoo', zx + 160, base - 135);
+  fence(p, zx - 10, zx + 330, base - 50, base, '#8E5A34');
+  a.font = `700 12px ${FC}`; 
   pony(a, zx + 150, base - 4, 1.15, 1);
   goat(a, zx + 60, base - 2, 1.05, 1, '#F1EBDE'); goat(a, zx + 262, base - 2, 0.95, -1, '#B98A5A');
   sheep(a, zx + 205, base - 2, 1.05, -1);
   figure(p, zx + 112, base - 2, 58, { coat: '#2F6FC9', skin: SKIN[2], hat: 'pom', hatCol: '#F2C14E', armL: 'out', itemL: 'carrot' });
   figure(p, zx + 308, base - 2, 54, { coat: '#C8202E', skin: SKIN[0], longHair: true, hair: HAIR[3], armL: 'out' });
+  // sign on two posts above the left end of the fence, clear of the animals
+  thin(p, (c) => { rect(c, zx - 2, base - 104, 4, 56, '#8E5A34'); rect(c, zx + 92, base - 104, 4, 56, '#8E5A34'); });
+  rrect(a, zx - 10, base - 122, 112, 22, 3, '#F6ECD6'); strokePath(a, `M${zx - 6},${base - 118}h104v14h-104z`, 'rgba(90,58,32,.45)', 0.7);
+  a.font = `700 13px ${FC}`; a.textAlign = 'center'; a.fillStyle = '#5A3A20'; a.fillText('Petting Zoo', zx + 46, base - 106);
+  fillPath(a, `M${zx - 10},${base - 122}q56,-5 112,0z`, SNOW);
   snowbank(a, W, H, base, 3, 423);
   return p;
 }

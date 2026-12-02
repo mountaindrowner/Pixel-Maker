@@ -38,13 +38,22 @@ export class TitleScroll {
     clip(front, true);
     const back = new THREE.MeshStandardMaterial({ color: 0x5a0d18, roughness: 0.85 }); clip(back, false);
     const edge = new THREE.MeshStandardMaterial({ color: 0xf4eedf, roughness: 0.9 }); clip(edge, false);
-    for (const side of ['L', 'R'] as const) {
-      const mesh = new THREE.Mesh(buildHalfGeometry(ol[side], m.wR, m.h, 1.0), [front, back, edge]);
-      mesh.castShadow = mesh.receiveShadow = true;
+    // one continuous sheet (no fold down the middle, unlike the V-fold pieces): front and back faces,
+    // die-cut by the art's alpha
+    const W = 2 * m.wR, H = m.h;
+    const mk = (mat: THREE.Material, z: number, flip: boolean) => {
+      const g = new THREE.PlaneGeometry(u(W), u(H), 1, 1);
+      if (flip) g.rotateY(Math.PI);
+      g.translate(0, u(H / 2), u(z));
+      const mesh = new THREE.Mesh(g, mat); mesh.castShadow = mesh.receiveShadow = true;
       mesh.customDistanceMaterial = new THREE.MeshDistanceMaterial({ map: albedo, alphaTest: 0.5 });
       mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ map: albedo, alphaTest: 0.5, depthPacking: THREE.RGBADepthPacking });
-      this.card.add(mesh);
-    }
+      this.card.add(mesh); return mesh;
+    };
+    mk(front, 0.5, false);
+    back.map = albedo; back.alphaTest = 0.5; back.color.set(0x7a1424);
+    mk(back, -0.5, true);
+    void edge; void ol; void buildHalfGeometry;
     // crimson rollers with gold end caps
     const velvet = new THREE.MeshPhysicalMaterial({ color: 0x7a1222, roughness: 0.6, sheen: 1, sheenColor: new THREE.Color(0xff7a86), sheenRoughness: 0.4, envMapIntensity: 0.4 });
     const gold = new THREE.MeshStandardMaterial({ color: 0xd4a14a, metalness: 1, roughness: 0.3, envMapIntensity: 1.4 });

@@ -71,8 +71,9 @@ export class Dressing {
     // a loose swag in front of the book from candle to candle, wrapping round each candle base
     const P = (x: number, z: number) => new THREE.Vector3(u(x), u(TABLE_Y + 17), u(z));
     const curve = new THREE.CatmullRomCurve3([
-      P(-1150, 60), P(-900, 230), P(-700, 345), P(-574, 380), P(-470, 330), P(-330, 400), P(-150, 440), P(0, 452),
-      P(150, 440), P(330, 400), P(480, 320), P(590, 362), P(720, 340), P(920, 230), P(1160, 60),
+      // stays ≥ 100 u in front of the book's bottom edge (z = 336) and in front of both candle dishes
+      P(-1150, 90), P(-920, 260), P(-740, 410), P(-570, 445), P(-380, 468), P(-180, 482), P(0, 488),
+      P(180, 482), P(380, 468), P(590, 445), P(760, 410), P(940, 260), P(1160, 90),
     ], false, 'centripetal');
     const L = curve.getLength() / S, r = rng(1771);
     const sprigGeo = new THREE.PlaneGeometry(u(70), u(70));

@@ -19,7 +19,7 @@ const shim = `<script>
   window.fetch = (u, o) => {
     let k = key(typeof u === 'string' ? u : u.url);
     if (k && !E[k]) k = k.replace('assets/half/', 'assets/web/');
-    if (k && E[k]) { const b = Uint8Array.from(atob(E[k]), (c) => c.charCodeAt(0)); return Promise.resolve(new Response(b, { status: 200, headers: { 'content-type': T[k.split('.').pop()] || 'application/octet-stream' } })); }
+    if (k && E[k]) return real('data:' + (T[k.split('.').pop()] || 'application/octet-stream') + ';base64,' + E[k]); // native base64 decode
     if (k) return Promise.resolve(new Response('', { status: 404 }));
     return real(u, o);
   };

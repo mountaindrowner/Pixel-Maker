@@ -35,7 +35,7 @@ renderer.toneMappingExposure = 1.3;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const RW = +(Q.get('w') || 1920), RH = +(Q.get('h') || 1080), FPS = +(Q.get('fps') || 60), DUR = +(Q.get('dur') || DURATION), START = +(Q.get('start') || 0);
-let DPR = RENDER ? 1 : Math.min(devicePixelRatio || 1, PHONE ? 1.5 : 1.75);
+let DPR = RENDER ? 1 : Math.min(devicePixelRatio || 1, 1.5);
 renderer.setPixelRatio(DPR);
 
 const scene = new THREE.Scene();
@@ -50,13 +50,16 @@ let title: TitleScroll, dressing: Dressing, frontLight: THREE.SpotLight, book: B
 let cssW = innerWidth, cssH = innerHeight, bar = 0;
 
 /* ---------------- build ---------------- */
+const mark = (n: string) => { (window as any).__marks = (window as any).__marks || []; (window as any).__marks.push([n, Math.round(performance.now())]); };
 async function build() {
+  mark('start');
   const A = new AssetLoader('assets/', RENDER ? '' : PHONE ? 'half/' : 'web/'); assets = A;
   const goText = $('goText'), go = $('go');
   A.onProgress = (p) => { const n = Math.round(p * 100); goText.textContent = `Preparing the book… ${n} %`; go.style.setProperty('--p', n + '%'); };
   await A.loadManifest();
   (window as any).__assets = A;
   await A.loadCore();
+  mark('core images');
   // later spreads stream in while the first one plays (render mode waits for everything)
   const rest = A.loadRest(); if (RENDER) await rest; else rest.catch((e) => console.warn('background load', e));
 
@@ -77,6 +80,7 @@ async function build() {
   plate.position.set(0, 1.2, -2.6); plate.name = 'plate'; scene.add(plate);
   (window as any).__scene = scene; (window as any).__post = () => post;
 
+  mark('env');
   book = new Book(A); scene.add(book.group);
   dressing = new Dressing(A); scene.add(dressing.group);
   title = new TitleScroll(A); scene.add(title.group);
@@ -87,15 +91,31 @@ async function build() {
   const SH = RENDER ? 2048 : 1024; frontLight.castShadow = true; frontLight.shadow.mapSize.set(SH, SH);
   frontLight.shadow.camera.near = 0.1; frontLight.shadow.camera.far = 2.5; frontLight.shadow.bias = -0.0003; frontLight.shadow.normalBias = 0.0002; frontLight.shadow.radius = 5;
   scene.add(frontLight, frontLight.target);
+  mark('book+dressing+title');
   pieces = new Pieces(A); scene.add(pieces.group);
-  CANDLES.forEach((d, i) => { const c = new Candle(A, d, i, RENDER ? 2048 : 1024, !PHONE || i === 0); candles.push(c); scene.add(c.group); });
+  mark('pieces');
+  CANDLES.forEach((d, i) => { const c = new Candle(A, d, i, RENDER ? 2048 : 1024, RENDER || i === 0); /* live view: only the key candle casts shadows */ candles.push(c); scene.add(c.group); });
   particles = new Particles(A.get(A.manifest.fx.sparkle), A.get(A.manifest.fx.glow), PHONE ? 40 : 70); scene.add(particles.group);
   const RQ = +(Q.get('quality') || 1); // render-mode quality: 1 = export defaults, 2 = slower/finer
-  post = new Post(renderer, scene, camera, { dof: true, dofScale: PHONE ? 0.5 : RENDER ? (RQ > 1 ? 1 : 0.5) : 0.6, ao: !PHONE, aoHalf: !RENDER || RW > 2600, aoSamples: RENDER ? (RQ > 1 ? 16 : 10) : 8, msaa: PHONE ? 0 : 4 });
+  // live view drops ambient occlusion and uses lighter DOF / anti-aliasing; the MP4 export keeps everything
+  post = new Post(renderer, scene, camera, { dof: true, dofScale: RENDER ? (RQ > 1 ? 1 : 0.5) : 0.45, ao: RENDER, aoHalf: RW > 2600, aoSamples: RQ > 1 ? 16 : 10, msaa: RENDER ? 4 : PHONE ? 0 : 2 });
   resize();
   // optional recorded music
   try { const r = await fetch('assets/' + A.manifest.audio.music, { method: 'HEAD' }); if (r.ok && (r.headers.get('content-type') || '').includes('audio')) musicUrl = 'assets/' + A.manifest.audio.music; } catch { /* generative score */ }
-  pose(0, 0); renderer.compile(scene, camera);
+  mark('post');
+  // compile every shader (scene, shadow and post passes) now, behind the loading button, so nothing
+  // stalls once the book opens: draw one frame with every spread and the title scroll visible
+  goText.textContent = 'Preparing the book… almost ready';
+  pose(0, 0);
+  try { await renderer.compileAsync(scene, camera); } catch { renderer.compile(scene, camera); }
+  const hidden: THREE.Object3D[] = [];
+  canvas.style.visibility = 'hidden'; // the warm-up frame is never shown
+  scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+  post.render(1 / 60);
+  hidden.forEach((o) => (o.visible = false));
+  pose(0, 0); post.render(1 / 60);
+  canvas.style.visibility = '';
+  mark('compile');
   ready = true;
   go.removeAttribute('disabled'); goText.textContent = 'Open the book'; go.style.setProperty('--p', '100%');
   (window as any).__ready = true;
